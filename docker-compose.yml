@@ -1,0 +1,27 @@
+# Our Dynamic — a private app for couples, on your own server.
+#
+# install.sh writes a copy of this file for you. If you use Portainer instead:
+#   1. Copy the "server" folder from the download to your server, e.g. /opt/our-dynamic/server
+#   2. Portainer → Stacks → Add stack → Web editor → paste this whole file.
+#   3. Under "Environment variables" add  OD_DIR = the folder that holds "server"  and  TZ = your time zone
+#      (e.g. America/Chicago — list: https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
+#   4. Deploy the stack.
+# Your data and photos live in OD_DIR/data. Back up that folder.
+name: our-dynamic
+
+services:
+  our-dynamic:
+    image: node:22-alpine
+    container_name: our-dynamic
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "server.js"]
+    environment:
+      - TZ=${TZ:-UTC}
+      - PORT=8787
+      - DATA_DIR=/data
+    ports:
+      - "8787:8787"
+    volumes:
+      - ${OD_DIR:-/opt/our-dynamic}/server/our-dynamic:/app:ro
+      - ${OD_DIR:-/opt/our-dynamic}/data:/data

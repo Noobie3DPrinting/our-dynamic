@@ -1,0 +1,10 @@
+Our Dynamic includes or uses these open-source components. Thank you to their authors.
+
+  web-push (bundled as server/our-dynamic/webpush.js)   MPL-2.0   https://github.com/web-push-libs/web-push
+     Unmodified; its source is available at the link above and on npm (package "web-push").
+     It includes these MIT-licensed packages: asn1.js, bn.js, http_ece, https-proxy-agent, jws, jwa,
+     buffer-equal-constant-time, ecdsa-sig-formatter, safe-buffer, minimist, agent-base, debug, ms, inherits,
+     minimalistic-assert.
+  Node.js (node:22 Docker image)    MIT and others   https://nodejs.org
+  Electron (Windows app)            MIT              https://www.electronjs.org
+  Docker and Tailscale are installed separately; their own licenses apply.

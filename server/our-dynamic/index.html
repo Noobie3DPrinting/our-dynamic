@@ -1,0 +1,1723 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#A0D4B4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="__APPNAME__">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="__APPICON__">
+<link rel="apple-touch-icon" href="__APPICON__">
+<title>__APPNAME__</title>
+<style>
+:root{--mint:#A0D4B4;--teal:#12806A;--bg:#242424;--panel:#2E2E2E;--panel2:#3A3A3A;--ink:#111;--txt:#EDEDED;--mut:#A9A9A9;--red:#E07A6E;color-scheme:dark}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--mint)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--mint);color:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:10px max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
+.ibtn{background:none;border:0;padding:8px;color:inherit;cursor:pointer;position:relative}
+.ibtn svg{width:30px;height:30px;display:block;fill:currentColor}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
+.who b{display:block;font-size:20px;font-weight:600}.who span{font-size:16px}
+.dot{position:absolute;right:4px;bottom:6px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid var(--mint)}
+main{flex:1;padding:12px 16px 150px}
+h2.sec{color:var(--mut);font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}h2.sec .cnt{background:#E86A6A;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;letter-spacing:0}
+.card{background:var(--mint);color:var(--ink);border-radius:20px;padding:14px 16px;margin:0 0 10px;transition:transform .08s;display:flex;gap:12px;align-items:center;box-shadow:0 2px 6px #0006;cursor:pointer}
+.card .grow{flex:1;min-width:0}
+.card:active{transform:scale(.985)}.card h3{margin:0 0 3px;font-size:17px;line-height:1.25}
+.card p{margin:0;font-size:14px;line-height:1.35;color:#333}.card .ct.sm{font-size:16px}
+.card .ct{font-size:26px;font-weight:700;white-space:nowrap}
+.card.done{opacity:.75}
+.hist{font-size:14px;letter-spacing:1.5px;margin-top:8px;color:#222;white-space:nowrap;overflow:hidden}
+.pill{background:var(--teal);color:#fff;border:0;border-radius:999px;padding:12px 24px;font-weight:700;font-size:16px;cursor:pointer}
+.pill.ghost{background:var(--panel2);color:var(--txt)}
+.pill.danger{background:var(--red);color:#111}
+.pill:disabled{opacity:.4}
+.balance{display:flex;justify-content:center;align-items:center;gap:18px;font-size:40px;font-weight:700;margin:8px 0 20px}
+.balance button{background:none;border:0;color:var(--txt);font-size:40px;cursor:pointer;width:44px}
+.balance svg{width:56px;height:56px;fill:var(--mint)}
+.fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:90px;width:64px;height:64px;border-radius:50%;background:var(--teal);color:#fff;border:0;font-size:34px;line-height:1;box-shadow:0 4px 12px #0008;cursor:pointer;z-index:4}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);display:flex;justify-content:center;border-top:1px solid #333;padding-bottom:env(safe-area-inset-bottom);z-index:4}
+nav .in{max-width:520px;width:100%;display:flex}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 7px;cursor:pointer;font-size:11px;font-weight:600}
+nav button svg{width:26px;height:26px;display:block;margin:0 auto 3px;fill:currentColor}
+nav button{position:relative}nav button .bdot{display:none;position:absolute;top:8px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:#E86A6A}nav button .bdot.on{display:block}nav button.on{color:var(--mint)}nav button span{display:block}nav button.on span{color:var(--txt)}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.intro h2{font-size:30px;margin:10px 0 8px}.intro p{color:var(--txt);font-size:17px;margin:0 0 18px;line-height:1.4}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle;background:var(--teal);color:#fff}
+.tag.hard{background:#B33A3A}
+.scrim{position:fixed;inset:0;background:#000a;z-index:20;display:none}.scrim.on{display:block}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(88vw,420px);background:var(--bg);z-index:21;transform:translateX(-105%);transition:transform .2s;overflow:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.drawer.on{transform:none}
+.bigav{width:120px;height:120px;font-size:48px;margin:6px auto 18px}
+.grp{background:var(--panel);border-radius:28px;margin-bottom:14px;padding:4px 8px}
+.gh{display:flex;align-items:center;justify-content:space-between;padding:14px 12px;font-size:20px;font-weight:600;cursor:pointer}
+.gb{display:none;padding-bottom:6px}.grp.open .gb{display:block}
+.row{display:flex;align-items:center;gap:14px;padding:8px;font-size:17px;cursor:pointer;border-radius:16px}
+.row:hover{background:var(--panel2)}
+.ric{width:42px;height:42px;border-radius:50%;background:var(--panel2);display:grid;place-items:center;font-size:18px;flex:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;background:var(--panel);border-radius:24px 24px 0 0;max-width:520px;margin:0 auto;max-height:88vh;overflow:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .2s}
+.sheet.on{transform:none}
+#sscrim{z-index:30}
+.sheet h3{margin:0 0 12px;font-size:21px}
+.sheet p{line-height:1.4}
+label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+input,textarea,select{width:100%;background:var(--bg);color:var(--txt);border:1px solid #444;border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+textarea{min-height:80px;resize:vertical}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acts .pill{flex:1 1 40%}
+.days{display:flex;gap:5px}.days label{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:9px 0;font-size:13px;cursor:pointer;border:1px solid #444}
+.days input{display:none}.days label.on{background:var(--teal);border-color:var(--teal)}
+.li{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.li .grow{flex:1;white-space:pre-wrap;word-break:break-word}
+.li small{color:var(--mut)}
+.x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer;padding:0 4px}
+.addrow{display:flex;gap:8px;margin-top:8px}.addrow input{flex:1}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto;margin-bottom:10px}
+.m{max-width:78%;padding:10px 14px;border-radius:16px;background:var(--panel2);white-space:pre-wrap;word-break:break-word}
+.m.me{align-self:flex-end;background:var(--teal);color:#fff}
+.m small{display:block;opacity:.7;font-size:11px;margin-top:3px}
+.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+.stat{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #3a3a3a}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px;font-size:16px}
+.sw input{width:auto;transform:scale(1.4)}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:4px;margin:4px 8px 8px}
+.seg button{flex:1;border:0;border-radius:999px;padding:10px;background:none;color:var(--txt);font-weight:600;cursor:pointer}
+.seg button.on{background:var(--teal);color:#fff}
+.ver{color:var(--mut);margin:18px 8px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:#ffffff80;color:#123}
+.chip.wait{background:#F3D27A;color:#3a2a00}.chip.dark{background:var(--teal);color:#fff}
+.card.pend{background:#F3E3B0}.card.pick{background:#E7C6E9}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.opt{background:var(--bg);border-radius:14px;padding:8px;text-align:center;cursor:pointer;border:2px solid transparent}.opt.sel{border-color:var(--mint);background:var(--teal);color:#fff}.opt img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;margin-bottom:6px}.opt .n{font-size:22px;font-weight:700}.card.quick{background:#F2C1B8}
+.proof{width:100%;border-radius:14px;margin:8px 0;display:block;max-height:60vh;object-fit:contain;background:#000}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:16px}.ck input{width:22px;height:22px;flex:none}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}
+#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#lock.on{display:flex}
+#lock .dots{display:flex;gap:14px}#lock .dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mint)}#lock .dots i.f{background:var(--mint)}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.pad button{height:76px;border-radius:50%;border:0;background:var(--panel2);color:var(--txt);font-size:28px;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal b{font-size:12px;color:var(--mut);font-weight:600}
+.cal span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:14px;background:var(--bg);cursor:pointer}
+.cal span.l1{background:#5b3a36}.cal span.l2{background:#7a6a3a}.cal span.l3{background:#3f7a5f}.cal span.l4{background:var(--teal);color:#fff}
+.cal span.today{outline:2px solid var(--mint)}
+.card.streak{background:#F6C28B}.card.pausebar{background:#E8968C}.card.pausebtn,.card.ghostcard{background:var(--panel2);color:var(--txt)}.card.pausebtn p,.card.ghostcard p{color:var(--mut)}
+.card.care{background:#C9B6F2}.card.praise{background:#F2B8C6;cursor:default}.card.tease{background:#B9C7F0}.card.earn{background:#F3E3B0}.card.mystery{background:#F7D98B}.card.ritual{background:#BFE3F0}
+.lights{display:flex;gap:8px;margin-top:10px}.lights button{flex:1;border:0;border-radius:14px;padding:10px 4px;font-size:22px;cursor:pointer;color:#111;filter:saturate(.7)}.lights button span{display:block;font-size:12px;font-weight:700}.lights button.on{filter:none;outline:3px solid #111}
+.level{background:var(--panel);border-radius:18px;padding:12px 16px;margin:-8px 0 16px;cursor:pointer}.lvtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.lvtop small{color:var(--mut)}.bar{height:8px;background:var(--bg);border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.grade{display:flex;align-items:center;gap:14px;margin:6px 0 10px}.grade b{font-size:46px;width:80px;height:80px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;flex:none}.grade span{color:var(--mut)}
+.mx{font-size:24px;font-weight:700;text-align:center;padding:24px 10px;background:var(--bg);border-radius:18px;min-height:96px;display:grid;place-items:center}.mx.won{background:var(--teal);color:#fff}
+.bigcd{font-size:34px;font-weight:700;text-align:center;margin:10px 0}
+.hero{background:linear-gradient(135deg,#2f4a3f,#2a2a2a);border-radius:24px;padding:16px 18px;margin:2px 0 12px}.hero .hi{font-size:22px;font-weight:700;margin-bottom:12px}
+.stats{display:flex;gap:8px}.stats div{flex:1;background:#ffffff12;border-radius:16px;padding:10px 8px;text-align:center;cursor:pointer;min-width:0}.stats b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stats small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.qa{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px 4px;padding-left:16px;padding-right:16px;scrollbar-width:none}.qa::-webkit-scrollbar{display:none}
+.qa button{flex:none;width:68px;background:none;border:0;color:var(--txt);font-size:11.5px;font-weight:600;cursor:pointer;padding:0}.qa button span{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 5px;border-radius:50%;background:var(--panel2);font-size:24px}
+.card.letter{background:#F7C7D9}.card.perm{background:#D8CBF5}.card.show{background:#F5B5A0}.card.res{background:#E9A9A0}.card.gift{background:#F7D98B}.card.goal{background:#CDE6A5}.card.journal{background:#E5D3B8}.card.mantra{background:#D9D0F7}.card.kink{background:#F2A7A7}.card.scene{background:#B6D7E8}.card.jar{background:#E8C7A0}.card.vote,.card.build{background:#A8D8D0}.card.okc{background:#9ED9B0}.card.noc{background:#E8B0A8}
+.chip.ok{background:var(--teal);color:#fff}.chip.off{background:#5a3a36;color:#fff}
+.feat{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:8px}.feat small{color:var(--mut)}.feat .chip{margin-left:4px}
+.yn{display:flex;gap:6px;flex:none}.yn button{border:1px solid #555;background:none;color:var(--txt);border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;font-size:14px}.yn button.y.on{background:var(--teal);border-color:var(--teal)}.yn button.n.on{background:var(--red);border-color:var(--red);color:#111}.yn button.m.on{background:#F3D27A;border-color:#F3D27A;color:#111}.yn.three button{padding:7px 9px;font-size:12px}
+.bar.light{background:#ffffff80}.bar.light i{background:var(--teal)}
+.mood{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin:10px 0}.mood i{aspect-ratio:1;border-radius:5px}
+.letterbody{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:14px;line-height:1.5;margin:8px 0}
+.bigq{font-size:22px;font-weight:700;text-align:center;line-height:1.35;margin:14px 6px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;cursor:pointer}
+
+#gate{position:fixed;inset:0;z-index:200;background:var(--bg,#242424);overflow:auto;display:none;padding:24px 16px}
+#gate.on{display:block}
+#gate .gcard{max-width:520px;margin:0 auto;background:var(--panel,#2e2e2e);border-radius:22px;padding:22px}
+#gate h1{margin:0;font-size:24px}#gate h3{margin:0 0 8px;font-size:16px}
+.gbrand{display:flex;gap:14px;align-items:center;margin-bottom:16px}.gbrand img{border-radius:14px}
+.gsec{border-top:1px solid rgba(255,255,255,.08);padding:16px 0 4px}
+.gmut{color:var(--mut,#aaa)}.small{font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.g2{grid-template-columns:1fr}}
+.gchk,.gopt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;cursor:pointer}.gchk input,.gopt input{width:20px;height:20px;flex:none;margin-top:2px}
+.gerr{color:#ff8f8f;min-height:1.3em;margin:10px 0}
+.gbtn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--mint,#A0D4B4);color:#123;font-weight:700;font-size:16px;cursor:pointer}
+.gbtn:disabled{opacity:.6}
+.safeword{display:block;width:100%;margin:6px 0 14px;padding:12px;border:2px solid #E8968C;background:rgba(232,150,140,.12);color:#F4B4AC;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer}
+.card.pausebar.safe{background:#E8968C;color:#2a1210}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ibtn" onclick="openDrawer()" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg><i class="dot" id="mdot"></i></button>
+    <div class="who"><div class="av" id="hav"></div><div><b id="hname"></b><span id="htitle"></span></div></div>
+    <button class="ibtn" onclick="openChat()" aria-label="Messages"><svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg></button>
+  </header>
+  <main id="main"></main>
+</div>
+<button class="fab" id="fab" aria-label="Add">+</button>
+<nav><div class="in">
+  <button data-t="today"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Today</span><i class="bdot"></i></button>
+  <button data-t="tasks"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg><span>Tasks</span><i class="bdot"></i></button>
+  <button data-t="rewards"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Rewards</span><i class="bdot"></i></button>
+  <button data-t="discipline"><svg viewBox="0 0 24 24"><path d="M1 21h12v2H1zM5.25 8.07l2.83-2.83 14.14 14.14-2.83 2.83zM12.32 1l5.66 5.66-2.83 2.83-5.66-5.66zM3.83 9.48l5.66 5.66-2.83 2.83L1 12.31z"/></svg><span>Discipline</span><i class="bdot"></i></button>
+  <button data-t="us"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Us</span><i class="bdot"></i></button>
+</div></nav>
+
+<div class="scrim" id="dscrim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="scrim" id="sscrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sh"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<div id="lock"><div style="font-size:20px">Enter PIN</div><div class="dots" id="ldots"></div><div class="pad" id="lpad"></div></div>
+
+<script>
+const KEY='ourdynamic.v01';
+const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const dk=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>new Date(ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+
+function seed(o){
+  o=o||{};const t=dk(new Date()), all=[0,1,2,3,4,5,6], wk=[1,2,3,4,5];
+  const D=o.dom||'Partner A',U=o.sub||'Partner B';
+  const H=(title,emoji,desc,target,days,photo)=>({id:uid(),title,emoji,desc,target,points:1,days,created:t,log:{},needsPhoto:!!photo,needsApproval:false,bonusBy:'',bonusPts:0,missPenalty:0,remind:''});
+  const P=(title,emoji)=>({id:uid(),title,emoji,desc:''});
+  const ex=!!o.examples;
+  const st={v:1,role:'sub',tab:'today',lockSub:false,allowNegative:false,m03:true,m04:true,m06:true,
+    appName:'Our Dynamic',praiseLabel:o.praise||'Good job',photoKeepDays:0,
+    people:{dom:{name:D,title:o.domTitle||'Dominant'},sub:{name:U,title:o.subTitle||'Submissive'}},
+    startBalance:0,ledger:[],
+    habits:ex?[H('Drink water','💧','At least 8 glasses through the day.',4,all),H('Make the bed','🛏️','Bed made once everyone is up.',1,wk,true),H('Good morning message','☀️',`Send ${D} a good morning message.`,1,all)]:[],
+    rituals:ex?[{id:uid(),name:'Morning',emoji:'☀️',items:[{id:uid(),text:`Good morning message to ${D}`},{id:uid(),text:'Glass of water'}],pts:2,remind:'08:30',on:true,created:t,log:{},awarded:{}},
+      {id:uid(),name:'Night',emoji:'🌙',items:[{id:uid(),text:`Goodnight message to ${D}`}],pts:1,remind:'21:30',on:true,created:t,log:{},awarded:{}}]:[],
+    rewards:ex?[{id:uid(),title:'Pick the movie',desc:`${U} picks what we watch.`,cost:20,redeemed:0},{id:uid(),title:'Breakfast in bed',desc:'',cost:40,redeemed:0},{id:uid(),title:'Date night pick',desc:`${U} picks the next date night: where we go and what we do.`,cost:150,redeemed:0,ask:'What do you pick for date night?'}]:[],
+    punishLib:ex?[P('Write lines','📝'),P('Corner time','🚪'),P('Early bedtime','⏰'),P('An extra chore','🧹')]:[],
+    punishActive:[],
+    notes:[{id:uid(),name:'Fantasies',items:[]},{id:uid(),name:'Limits',limits:true,items:[]},{id:uid(),name:'Rules',items:[]}],
+    chat:[],pending:[],quick:[],photoLog:[],autoApproveHrs:12,discreet:false,discreetName:'Daily Habits',
+    dailyPick:{enabled:true,title:'Daily pick',hours:8,postPts:1,pts:2,penalty:0,remind:'08:00'},picks:[],
+    bonusCfg:{enabled:true,title:'Bonus pics',perDay:3,maxPts:3},
+    plugCfg:{enabled:true,title:'Toy bonus',blindPts:1,choicePts:2,hours:2,sizes:[25,50,75,100]},
+    levels:[{pts:0,name:'Beginner',emoji:'🌱'},{pts:100,name:'Devoted',emoji:'💗'},{pts:250,name:'Trusted',emoji:'🎀'},{pts:500,name:'Cherished',emoji:'💎'},{pts:1000,name:`${D}'s favorite`,emoji:'👑'},{pts:2000,name:'Perfect',emoji:'✨'}],
+    mantraCfg:{pts:1,list:['I am cherished, and I make us proud.','My devotion is a gift I give freely.','I am patient, I am kind, I am enough.','I speak up when I need something.','I finish what I start.','I trust us with all of me.','I am exactly who I want to be.']},
+    journalCfg:{pts:1,prompts:['What made you feel most cared for today?','What is one thing you did today that you are proud of?',`Is there anything you need more or less of from ${D}?`,'What was the hardest rule or task today, and why?','When did you feel closest to your partner today?','What would you like to try together soon?','How is your body feeling today?',`What is one thing ${D} did that you loved?`]}
+  };
+  st.features={};
+  const pr=PRESETS[o.preset||'gentle']||PRESETS.gentle;
+  CAT.forEach(c=>{const want=pr.on==='all'?true:pr.on===null?(!!c[4]&&c[0]!=='Bonus'):pr.on.includes(c[1]);st.features[c[1]]=want?{dom:true,sub:true}:{dom:null,sub:null}});
+  return st;
+}
+/* ---- storage: shared data lives on the NAS, role + tab stay on this phone ---- */
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let BUILD='';let S=null, VER=0, lastSent='', pushT=null, busy=false, online=false;
+function shared(){const c={...S};delete c.role;delete c.tab;return c}
+function migrate(st){
+  ['pending','quick','photoLog','picks','plugs','bonusPics','ledger','chat','punishActive','punishLib','rewards','notes','habits','rituals','rules','earnbacks','wishes','spins','checkins','aftercare','teases','pauseLog','pausedDays','ideas','perms','proposals','showme','restrictions','gifts','letters','journal','scenes','kinkList'].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[]});
+  if(st.autoApproveHrs==null)st.autoApproveHrs=12;if(!st.discreetName)st.discreetName='Daily Habits';
+  st.habits.forEach(h=>{h.log=h.log||{};h.awarded=h.awarded||{};if(h.bonusBy==null)h.bonusBy='';if(h.bonusPts==null)h.bonusPts=0;if(h.missPenalty==null)h.missPenalty=0;if(h.remind==null)h.remind='';
+    if(h.needsPhoto==null)h.needsPhoto=!st.m03&&/bed|toys/i.test(h.title);if(h.needsApproval==null)h.needsApproval=false});
+  if(!st.dailyPick)st.dailyPick={enabled:true,title:'Daily pick',hours:8,postPts:1,pts:2,penalty:0,remind:'08:00'};
+  if(st.dailyPick.postPts==null)st.dailyPick.postPts=1;
+  if(!st.bonusCfg)st.bonusCfg={enabled:true,title:'Bonus pics',perDay:3,maxPts:3};
+  if(!st.plugCfg)st.plugCfg={enabled:true,title:'Toy bonus',blindPts:1,choicePts:2,hours:2,sizes:[25,50,75,100]};
+  if(!st.reports||typeof st.reports!=='object')st.reports={};if(st.pause===undefined)st.pause=null;if(!st.praisePts)st.praisePts=1;
+  if(!st.streakCfg)st.streakCfg={enabled:true,milestones:[{days:7,pts:5},{days:30,pts:20}]};
+  if(!Array.isArray(st.levels))st.levels=[{pts:0,name:'Beginner',emoji:'🌱'},{pts:100,name:'Devoted',emoji:'💗'},{pts:250,name:'Good Girl',emoji:'🎀'},{pts:500,name:'Cherished',emoji:'💎'},{pts:1000,name:'Favorite',emoji:'👑'},{pts:2000,name:'Perfect',emoji:'✨'}];
+  if(!st.praiseLabel)st.praiseLabel='Good job';if(st.photoKeepDays==null)st.photoKeepDays=0;if(!st.mystery)st.mystery={enabled:true,title:'Mystery Box',cost:30,prizes:['Back massage, 20 minutes','Foot rub','You pick dinner tonight','You pick the movie','Breakfast in bed','Skip one chore of your choice']};
+  st.features=st.features&&typeof st.features==='object'?st.features:{};CAT.forEach(c=>{if(!st.features[c[1]])st.features[c[1]]=c[4]?{dom:true,sub:true}:{dom:null,sub:null}});
+  ['mantraLog','kinkAns'].forEach(k=>{if(!st[k]||typeof st[k]!=='object')st[k]={}});
+  if(!st.contract)st.contract={text:'',version:0,signed:{dom:null,sub:null},reviewOn:''};
+  if(!st.mantraCfg)st.mantraCfg={pts:1,list:['I am cherished, and I make us proud.','My devotion is a gift I give freely.','I am patient, I am kind, I am enough.','I speak up when I need something.','I finish what I start.','I trust us with all of me.','I am exactly who I want to be.']};
+  if(!st.journalCfg)st.journalCfg={pts:1,prompts:['What made you feel most cared for today?','What is one thing you did today that you are proud of?','Is there anything you need more or less of from your partner?','What was the hardest rule or task today, and why?','When did you feel closest to your partner today?','What would you like to try together soon?','How is your body feeling today?','What is one thing your partner did that you loved?']};
+  if(!st.kinkList.length)st.kinkList=['Blindfolds','Spanking','Cuffs and restraints','Rope bondage','Hair pulling','Collar and leash','Orgasm control or denial','Edging','Role play','Outfits or uniforms','Praise','Light degradation','Wax play','Ice play','Remote-control toy','A toy worn in public','Sensory deprivation','Feathers and tickling','Paddle or flogger','Writing on the body','Kneeling and positions','Service (drinks, massage)','Photos or video','Mirror play','Teasing all day','Begging','Pet play','Showering together','Massage oils'].map((t,i)=>({id:'k'+i,text:t}));
+  st.rituals.forEach(r=>{r.log=r.log||{};r.awarded=r.awarded||{};r.items=r.items||[]});
+  st.m03=true;return st;
+}
+function adopt(state,ver){const role=S.role,tab=S.tab;S={...migrate(state),role,tab};VER=ver;lastSent=JSON.stringify(shared());lset(KEY,JSON.stringify(S));mark();if(window.DynAndroid)nativeSync()}
+function mark(){lset(KEY+'.base',lastSent);lset(KEY+'.ver',String(VER))}
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function merge3(b,m,t){
+  if(jeq(m,b))return t; if(jeq(t,b))return m;
+  const idArr=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&'id' in x);
+  if(idArr(m)&&idArr(t)){
+    const bm=new Map((Array.isArray(b)?b:[]).filter(x=>x&&x.id).map(x=>[x.id,x])),mm=new Map(m.map(x=>[x.id,x])),out=[];
+    t.forEach(x=>{if(mm.has(x.id))out.push(merge3(bm.get(x.id),mm.get(x.id),x));else if(!bm.has(x.id))out.push(x)});
+    const tt=new Set(t.map(x=>x.id));m.forEach(x=>{if(!tt.has(x.id)&&!bm.has(x.id))out.push(x)});
+    return out;
+  }
+  if(m&&t&&typeof m==='object'&&typeof t==='object'&&!Array.isArray(m)&&!Array.isArray(t)){
+    const o={},bb=b&&typeof b==='object'?b:{};
+    new Set([...Object.keys(m),...Object.keys(t)]).forEach(k=>{
+      if(!(k in m)&&(k in bb))return; if(!(k in t)&&(k in bb))return;
+      const v=merge3(bb[k],m[k],t[k]);if(v!==undefined)o[k]=v});
+    return o;
+  }
+  return m;
+}
+function save(){
+  const j=JSON.stringify(shared());
+  lset(KEY+'.role',S.role);lset(KEY+'.tab',S.tab);lset(KEY,JSON.stringify(S));
+  if(j===lastSent||!online)return;
+  clearTimeout(pushT);pushT=setTimeout(push,300);
+}
+async function push(){
+  if(busy){pushT=setTimeout(push,300);return}
+  busy=true;const body=JSON.stringify(shared());
+  try{
+    const r=await fetch('api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:VER,by:S.role,state:JSON.parse(body)})});
+    if(r.ok){VER=(await r.json()).version;lastSent=body;mark()}
+    else if(r.status===401){location.reload();return}
+    else if(r.status===409){const j=await r.json();let base={};try{base=JSON.parse(lastSent)}catch(x){}const merged=merge3(base,JSON.parse(body),j.state);adopt(j.state,j.version);const role=S.role,tab=S.tab;S={...migrate(merged),role,tab};lastSent=JSON.stringify(j.state);mark();render();busy=false;return push()}
+    else toast('Could not save to the server');
+  }catch(e){online=false;toast('Offline: will save when back online')}
+  busy=false;
+}
+async function poll(){
+  if(busy)return;
+  try{const vr=await fetch('api/version');if(vr.status===401){location.reload();return}const vj=await vr.json(),v=vj.version;
+    const wasOff=!online;online=true;
+    // a new version of the app is on the server: reload into it (keeps the PIN unlocked, waits if a box is open or a change is still saving)
+    if(vj.build){if(!BUILD)BUILD=vj.build;else if(vj.build!==BUILD&&!$('#sh').classList.contains('on')&&JSON.stringify(shared())===lastSent){
+      if(!$('#lock').classList.contains('on'))try{sessionStorage.setItem(KEY+'.live',String(Date.now()))}catch(e){}
+      location.reload();return}}
+    // changes made while offline (or a save that failed) go up now
+    if(JSON.stringify(shared())!==lastSent){clearTimeout(pushT);await push();if(wasOff)toast('Back online, changes saved');return}
+    if(v!==VER){const j=await (await fetch('api/state')).json();if(j.state){adopt(j.state,j.version);render()}}
+  }catch(e){online=false}
+}
+async function boot(){
+  let me=null;try{const r=await fetch('api/me');if(r.ok)me=await r.json()}catch(e){}
+  if(me&&me.needsSetup)return me.names?resetPasswords(me):setupWizard();
+  if(me&&!me.role)return loginScreen(me);
+  S=seed();S.role=me?me.role:(lget(KEY+'.role')||'sub');S.tab=lget(KEY+'.tab')||'today';
+  if(me&&DYNA&&DYNA.setToken&&!lget(KEY+'.apptok')){try{const r=await fetch('api/app-token',{method:'POST'});const j=await r.json();if(j.token){DYNA.setToken(j.token);lset(KEY+'.apptok','1')}}catch(e){}}
+  try{
+    try{BUILD=(await (await fetch('api/version')).json()).build||''}catch(e){}
+    const j=await (await fetch('api/state')).json();online=true;
+    if(j.state)adopt(j.state,j.version);else{VER=j.version;migrate(S)}
+  }catch(e){
+    try{const c=JSON.parse(lget(KEY));if(c)S={...c,role:S.role,tab:S.tab}}catch(x){}
+    lastSent=lget(KEY+'.base')||'';VER=+(lget(KEY+'.ver')||0);
+    toast('Can\'t reach the server, changes will save when it\'s back');
+  }
+  render();setInterval(poll,4000);setInterval(()=>{if((S.tab==='today'||S.tab==='tasks'||S.tab==='us')&&!$('#sh').classList.contains('on'))render()},30000);
+  checkLock();try{if(!DYNA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}setTimeout(checkPush,1500);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+
+let _sure={};
+function sure(k){const n=Date.now();if(_sure.k===k&&n-_sure.t<4000){_sure={};return true}_sure={k,t:n};toast('Tap again to confirm');return false}
+const isDom=()=>S.role==='dom';
+const canEdit=()=>isDom()||!S.lockSub;
+const balance=()=>S.startBalance+S.ledger.reduce((a,e)=>a+e.delta,0);
+function addPts(delta,reason,kind){S.ledger.push({id:uid(),ts:Date.now(),delta,reason,by:S.role,kind})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+/* ---------- render ---------- */
+function render(){
+  const sub=S.people.sub;
+  $('#hav').textContent=(sub.name[0]||'?').toUpperCase();
+  $('#hname').textContent=sub.name;$('#htitle').textContent=sub.title;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===S.tab));
+  const m=$('#main');
+  S.tab=({habits:'today',bonus:'today',punish:'discipline',notes:'us'})[S.tab]||S.tab;if(!['today','tasks','rewards','discipline','us'].includes(S.tab))S.tab='today';
+  m.innerHTML=vPauseBanner()+(S.tab==='today'?vSafeword():'')+({today:vToday,tasks:vTasks,rewards:vRewards,discipline:vDiscipline,us:vUs}[S.tab])();
+  try{const dots={today:needs().length+unreadLetters().length>0,us:S.ideas.some(i=>i.status==='new'&&i.by!==S.role)};
+    document.querySelectorAll('nav button').forEach(b=>{const d=b.querySelector('.bdot');if(d)d.classList.toggle('on',S.tab!==b.dataset.t&&!!dots[b.dataset.t])})}catch(e){}
+  const ck=on('checkin')&&todayCheck();$('#hav').style.boxShadow=ck?`0 0 0 4px ${LIGHTS[ck.color][3]}`:'';
+  const fab=$('#fab');fab.style.display=S.tab==='today'||(!canEdit()&&S.tab!=='us')?'none':'';
+  const menu=(items)=>()=>{const it=items.filter(Boolean);if(it.length===1){it[0].fn();return}sheet('Add',`<p>What do you want to add?</p>`,it.map((x,i)=>({label:x.label,cls:i?'ghost':'',fn:()=>{setTimeout(x.fn,220)}})))};
+  fab.onclick={
+    tasks:isDom()?menu([on('timed')&&{label:'Timed challenge',fn:quickForm},{label:'New habit',fn:()=>habitForm()},on('rituals')&&{label:'New ritual',fn:()=>ritualForm()},on('ideasBank')&&{label:'From task ideas',fn:()=>ideasBank()}]):()=>habitForm(),
+    rewards:()=>rewardForm(),
+    discipline:isDom()?menu([on('punishments')&&{label:'Punishment',fn:()=>punishForm()},on('restrictions')&&{label:'Restriction',fn:resForm}]):()=>punishForm(),
+    us:menu([isDom()&&on('rules')&&{label:'Rule',fn:()=>ruleForm()},isDom()&&on('teases')&&{label:'Tease countdown',fn:()=>teaseForm()},on('scenes')&&{label:'Scene',fn:()=>sceneForm()},on('letters')&&{label:'Letter',fn:letterForm},{label:'App idea',fn:ideasOpen},on('notes')&&canEdit()&&{label:'Notes list',fn:()=>noteCatForm()}])
+  }[S.tab]||null;
+  save();
+}
+
+/* Habits */
+function dueOffset(h){const now=new Date();for(let i=0;i<7;i++)if(h.days.includes(addD(now,i).getDay()))return i;return -1}
+function histRow(h){
+  const now=new Date(),t=dk(now);let s='';
+  for(let i=20;i>=0;i--){const d=addD(now,-i),k=dk(d);
+    if(!h.days.includes(d.getDay())||k<h.created){s+='·';continue}
+    const c=h.log[k]||0,p=S.pending.some(x=>x.habitId===h.id&&x.date===k);
+    s+= p?'◐':c>=h.target?'●':(k===t?'○':'✕');}
+  return s;
+}
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const t12=x=>{if(!x)return'';const[H,M]=x.split(':').map(Number);return `${(H%12)||12}:${String(M).padStart(2,'0')}${H<12?'am':'pm'}`};
+function chipsFor(h){
+  const c=[];
+  if(h.needsPhoto)c.push('📷 Photo');
+  if(h.needsApproval||h.needsPhoto)c.push(esc(S.people.dom.name)+' OKs');
+  if(h.bonusBy&&h.bonusPts)c.push(`+${h.bonusPts} by ${t12(h.bonusBy)}`);
+  if(h.missPenalty)c.push(`−${h.missPenalty} if missed`);
+  if(h.remind)c.push('🔔 '+h.remind.split(',').map(x=>t12(x.trim())).join(', '));
+  return c.length?`<div class="chips">${c.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'';
+}
+function vPending(){
+  if(!S.pending.length)return '';
+  return `<h2 class="sec">Waiting for ${esc(S.people.dom.name)}'s OK</h2>`+S.pending.map(p=>`<div class="card pend" onclick="pendingTap('${p.id}')"><div class="grow"><h3>${esc(p.title)}</h3><p>Sent ${fmt(p.ts)}${p.bonus?' · early bonus':''}</p>${p.photo?`<div class="chips"><span class="chip wait">📷 Photo attached</span></div>`:''}</div><div class="ct">${isDom()?'Review':'⏳'}</div></div>`).join('');
+}
+function vQuick(){
+  const act=S.quick.filter(q=>!q.done&&!q.expired&&!q.hidden);
+  if(!act.length)return '';
+  return `<h2 class="sec">Timed challenges</h2>`+act.map(q=>{const left=Math.max(0,Math.ceil((q.ts+q.mins*60e3-tnow())/60e3)),late=q.late||left<=0;
+    return `<div class="card quick" onclick="quickTap('${q.id}')"><div class="grow"><h3>${esc(q.title)}</h3><p>${late?`Late${q.halfLate&&q.pts?` · +${Math.ceil(q.pts/2)} if done now`:''}`:`${q.pts?`+${q.pts} if done in time`:''}${q.halfLate&&q.pts?` · +${Math.ceil(q.pts/2)} if late`:''}${q.penalty&&!q.halfLate?` · −${q.penalty} if late`:''}`}</p></div><div class="ct">${q.ext&&q.ext.status==='asked'?'⏳':late?'Late':left+'m'}</div></div>`}).join('');
+}
+function vBonusTab(){
+  const bp=vPick()+vPlug()+vBonus();
+  return bp?`<h2 class="sec">Bonus Points</h2>`+bp:`<div class="empty">No bonus points turned on.</div>`;
+}
+/* red dot on the Bonus tab when it's your turn to do something */
+function bonusDue(){const d=document.createElement('div');d.innerHTML=vPick()+vPlug()+vBonus();return [...d.querySelectorAll('.ct')].some(x=>!['⏳','✓','✕',''].includes(x.textContent.trim()))}
+function habitTap(id){
+  const h=S.habits.find(x=>x.id===id),o=dueOffset(h),t=dk(new Date()),c=h.log[t]||0;
+  const last=c+1>=h.target, acts=[];
+  if(o===0&&c<h.target){
+    if(last&&h.needsPhoto)acts.push({label:'📷 Take photo & send',fn:()=>{takePhoto(id);}});
+    else acts.push({label:last&&(h.needsApproval)?'Done, send to '+S.people.dom.name:'+1',fn:()=>incHabit(id,1)});
+  }
+  if(o===0&&c>0)acts.push({label:'Undo',cls:'ghost',fn:()=>incHabit(id,-1)});
+  if(!isDom()&&on('extensions')&&o===0&&c<h.target&&!(h.skip&&h.skip[t]))acts.push({label:'Ask to skip today',cls:'ghost',fn:()=>skipAsk(id)});
+  if(isDom()&&h.skip&&h.skip[t]==='asked')acts.push({label:'Skip request',cls:'ghost',fn:()=>{setTimeout(()=>skipTap(id,t),220)}});
+  if(isDom()&&on('forgive'))acts.push({label:'Forgive a miss',cls:'ghost',fn:()=>{setTimeout(()=>forgiveOpen(id),220)}});
+  if(canEdit()){acts.push({label:'Edit',cls:'ghost',fn:()=>{setTimeout(()=>habitForm(h),220)}});acts.push({label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this habit?'))return false;S.habits=S.habits.filter(x=>x.id!==id)}});}
+  const bonusNow=h.bonusBy&&h.bonusPts&&hm()<=h.bonusBy;
+  sheet(`${h.title} ${h.emoji}`,`<p>${esc(h.desc)}</p>${chipsFor(h)}<p><b>${o===0?`Today: ${c}/${h.target}`:o<0?'Not scheduled':'Next due: '+(o===1?'tomorrow':DAYN[addD(new Date(),o).getDay()])}</b><br><small style="color:var(--mut)">Worth ${h.points} point${h.points==1?'':'s'}${bonusNow?`, plus ${h.bonusPts} early bonus if finished now`:''} · ${h.days.length===7?'Every day':h.days.map(d=>DAYN[d]).join(', ')}</small></p>`,acts);
+}
+function finishHabit(h,t,photo){
+  const bonus=!!(h.bonusBy&&h.bonusPts&&hm()<=h.bonusBy);
+  if(h.needsPhoto||h.needsApproval){
+    S.pending.push({id:uid(),habitId:h.id,title:h.title+(h.emoji?' '+h.emoji:''),date:t,ts:Date.now(),photo:photo||null,bonus,by:S.role});
+    toast('Sent to '+S.people.dom.name+' for OK');
+  }else{
+    const pts=h.points+(bonus?h.bonusPts:0);h.awarded[t]=pts;
+    addPts(pts,'Completed: '+h.title+(bonus?' (early bonus)':''));toast(`+${pts} ❤ ${h.title}`);
+  }
+}
+function incHabit(id,delta,photo){
+  const h=S.habits.find(x=>x.id===id),t=dk(new Date()),c=h.log[t]||0,n=Math.max(0,Math.min(h.target,c+delta));
+  if(n===c)return;
+  h.log[t]=n;
+  if(c<h.target&&n===h.target)finishHabit(h,t,photo);
+  else if(c===h.target&&n<h.target){
+    const p=S.pending.find(x=>x.habitId===id&&x.date===t);
+    if(p){S.pending=S.pending.filter(x=>x!==p);toast('Taken back')}
+    else{const pts=h.awarded[t]!=null?h.awarded[t]:h.points;delete h.awarded[t];if(pts)addPts(-pts,'Undone: '+h.title);toast(`−${pts} ❤ undone`)}
+  }
+}
+function takePhoto(id){
+  const inp=$('#cam');inp.value='';
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Sending photo…');
+    try{const name=await uploadPhoto(f);incHabit(id,1,name);render()}catch(e){toast('Photo did not send, try again')}};
+  inp.click();
+}
+async function uploadPhoto(file){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  const sc=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+  cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.82));
+  const r=await fetch('api/photo',{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
+  if(!r.ok)throw new Error('upload');return (await r.json()).photo;
+}
+function approvePending(p,by){
+  const h=S.habits.find(x=>x.id===p.habitId);let pts=h?h.points:0;if(h&&p.bonus)pts+=h.bonusPts||0;
+  S.ledger.push({id:uid(),ts:Date.now(),delta:pts,reason:`Approved: ${p.title}${p.bonus?' (early bonus)':''}`,by,kind:'approve'});
+  if(h)h.awarded[p.date]=pts;
+  S.pending=S.pending.filter(x=>x.id!==p.id);
+  if(p.photo)S.photoLog.push({id:uid(),photo:p.photo,title:p.title,date:p.date,ts:p.ts,status:'approved'});
+  return pts;
+}
+function pendingTap(id){
+  const p=S.pending.find(x=>x.id===id);if(!p)return;
+  const body=`${p.photo?`<img class="proof" src="photos/${esc(p.photo)}" alt="Photo proof">`:''}<p>Sent ${fmt(p.ts)}${p.bonus?' · finished early, bonus included':''}</p>`;
+  if(!isDom()){sheet(p.title,body+`<p style="color:var(--mut)">Waiting for ${esc(S.people.dom.name)} to OK it.${S.autoApproveHrs?` It approves itself after ${S.autoApproveHrs} hours.`:''}</p>`,[{label:'Close',cls:'ghost'}]);return}
+  sheet(p.title,body+`<label class="f">Comment if sending back (optional)</label><input id="f_cm" placeholder="Corners aren't tucked">`,[
+    {label:'Approve ❤',fn:()=>{const pts=approvePending(p,'dom');toast(`Approved, +${pts}`)}},
+    {label:'Send back',cls:'danger',fn:()=>{const cm=$('#f_cm').value.trim();const h=S.habits.find(x=>x.id===p.habitId);
+      if(h&&h.log[p.date])h.log[p.date]=Math.max(0,h.log[p.date]-1);
+      S.pending=S.pending.filter(x=>x.id!==id);
+      if(p.photo)S.photoLog.push({id:uid(),photo:p.photo,title:p.title,date:p.date,ts:p.ts,status:'sent back'});
+      S.chat.push({id:uid(),by:'dom',text:`Sent back: ${p.title}${cm?' — '+cm:''}`,ts:Date.now()});toast('Sent back')}},
+    {label:'Later',cls:'ghost'}]);
+}
+/* Daily Pick */
+const todayPick=()=>S.picks.find(p=>p.date===dk(new Date()));
+const leftTxt=ms=>{if(ms<=0)return 'time is up';const tm=Math.ceil(ms/60e3),h=Math.floor(tm/60),m=tm%60;return (h?h+'h ':'')+m+'m left'};
+function vPick(){
+  const D=S.dailyPick;if(!D||!D.enabled)return '';
+  const p=todayPick(),dom=S.people.dom.name,sub=S.people.sub.name;let line,ct='',cls='';
+  if(!p)line=isDom()?`Waiting for ${esc(sub)} to ask`:`Ask ${esc(dom)}: 1, 2 or 3?`,ct=isDom()?'⏳':'Ask';
+  else if(p.status==='options')line=isDom()?'1, 2 or 3? Pick one.':`Waiting for ${esc(dom)} to pick`,ct=isDom()?'Pick':'⏳',cls=isDom()?'':'';
+  else if(p.status==='picked')line=`#${p.chosen} picked · ${leftTxt(p.deadline-tnow())}`,ct=isDom()?'⏳':'Send';
+  else if(p.status==='sent')line=isDom()?'The photo is in. Take a look.':`Sent, waiting for ${esc(dom)}`,ct=isDom()?'Review':'⏳';
+  else if(p.status==='approved')line=`Done for today ❤ (#${p.chosen})`,ct='✓',cls='done';
+  else if(p.status==='missed')line=`Missed today (#${p.chosen})`,ct='✕',cls='done';
+  return `<div class="card pick ${cls}" onclick="pickTap()"><div class="grow"><h3>${esc(D.title)}: ${line}</h3><p>${esc(sub)} asks 1, 2 or 3 · ${esc(dom)} picks · ${D.hours} hours to show it off · +${D.postPts||0} for asking, +${D.pts} more for a creative photo${D.penalty?` · −${D.penalty} if missed`:''}</p></div><div class="ct" style="font-size:20px">${ct}</div></div>`;
+}
+function optsHTML(p,selectable){
+  return `<div class="opts">${[1,2,3].map(n=>`<div class="opt ${p.chosen===n?'sel':''}" ${selectable?`onclick="choosePick(${n})"`:''} style="padding:22px 8px"><div class="n" style="font-size:44px">${n}</div></div>`).join('')}</div>`;
+}
+function pickTap(){
+  const D=S.dailyPick,p=todayPick(),dom=S.people.dom.name;
+  const cfg=isDom()?[{label:'Settings',cls:'ghost',fn:()=>{setTimeout(pickSettings,220)}}]:[];
+  if(!p){
+    if(isDom()){sheet(D.title,`<p>Waiting for ${esc(SUB())} to ask 1, 2 or 3.</p>`,[...cfg,{label:'Close',cls:'ghost'}]);return}
+    sheet('Ask '+dom,`<p style="font-size:18px">Ask ${esc(dom)}: <b>1, 2 or 3?</b></p>`,[{label:'Ask 1, 2 or 3',fn:()=>{postOptions();}},{label:'Cancel',cls:'ghost'}]);return;
+  }
+  if(p.status==='options'){
+    sheet(isDom()?'1, 2 or 3?':'You asked',optsHTML(p,isDom())+(isDom()?`<p style="color:var(--mut);font-size:13px">Tap one to pick it. Their ${D.hours} hours start now (everything resets at midnight).</p>`:`<p>Waiting for ${esc(dom)} to pick.</p>`),[...cfg,{label:'Close',cls:'ghost'}]);return;
+  }
+  if(p.status==='picked'){
+    const left=leftTxt(p.deadline-tnow());
+    if(isDom()){sheet(`#${p.chosen} picked`,optsHTML(p,false)+`<p><b>${left}</b> for the photo.</p>`,[...cfg,{label:'Close',cls:'ghost'}]);return}
+    sheet(`${esc(dom)} picked #${p.chosen}`,optsHTML(p,false)+`<p><b>${left}.</b> Show it off in the most creative way you can.</p><label class="f">Caption (optional)</label><input id="o_cap"><input id="o_res" type="file" accept="image/*" style="margin-top:10px">`,
+    [{label:'Send photo',fn:()=>{sendPickPhoto();}},{label:'Close',cls:'ghost'}]);return;
+  }
+  const res=p.result?`<img class="proof" src="photos/${esc(p.result.photo)}" alt="">${p.result.caption?`<p>“${esc(p.result.caption)}”</p>`:''}<p style="color:var(--mut)">Sent ${fmt(p.result.ts)}</p>`:'';
+  if(p.status==='sent'&&isDom()){
+    sheet(`#${p.chosen}`,res+`<label class="f">Comment if sending back (optional)</label><input id="o_cm">`,[
+      {label:`Approve ❤${D.pts?' +'+D.pts+' more':''}`,fn:()=>{p.status='approved';if(D.pts)S.ledger.push({id:uid(),ts:Date.now(),delta:D.pts,reason:`${D.title}: #${p.chosen}`,by:'dom',kind:'approve'});S.photoLog.push({id:uid(),photo:p.result.photo,title:`${D.title} #${p.chosen}`,date:p.date,ts:p.result.ts,status:'approved'});toast('Approved')}},
+      {label:'Send back',cls:'danger',fn:()=>{const cm=$('#o_cm').value.trim();p.status=Date.now()<p.deadline?'picked':'missed';p.result=null;S.chat.push({id:uid(),by:'dom',text:`Sent back: ${D.title}${cm?' — '+cm:''}`,ts:Date.now()});toast('Sent back')}},
+      ...cfg,{label:'Later',cls:'ghost'}]);return;
+  }
+  sheet(`${D.title} #${p.chosen||''}`,optsHTML(p,false)+res+(p.status==='missed'?'<p>The time ran out on this one.</p>':''),[...cfg,{label:'Close',cls:'ghost'}]);
+}
+function postOptions(){
+  if(todayPick())return;
+  S.picks.push({id:uid(),date:dk(new Date()),options:[{},{},{}],status:'options',ts:Date.now()});const pp=S.dailyPick.postPts||0;if(pp)S.ledger.push({id:uid(),ts:Date.now(),delta:pp,reason:S.dailyPick.title+': asked 1, 2 or 3',by:'sub'});render();toast('Asked '+S.people.dom.name+(pp?` · +${pp} ❤`:''));
+}
+function choosePick(n){
+  const p=todayPick();if(!p||p.status!=='options')return;
+  const mid=new Date();mid.setHours(24,0,0,0);p.chosen=n;p.chosenAt=Date.now();p.deadline=Math.min(Date.now()+S.dailyPick.hours*3600e3,mid.getTime());p.status='picked';closeSheet();render();toast(`Picked #${n}`);
+}
+async function sendPickPhoto(){
+  const p=todayPick(),f=$('#o_res').files[0],cap=$('#o_cap').value.trim();
+  if(!f){toast('Pick a photo first');setTimeout(pickTap,300);return}
+  toast('Sending photo…');
+  try{const name=await uploadPhoto(f);p.result={photo:name,caption:cap,ts:Date.now()};p.status='sent';render();toast('Sent to '+S.people.dom.name)}catch(e){toast('Photo did not send, try again')}
+}
+function pickSettings(){
+  const D=S.dailyPick;
+  sheet('Daily Pick settings',`<label class="ck"><input type="checkbox" id="d_on" ${D.enabled?'checked':''}> Turned on</label>
+    <label class="f">Name</label><input id="d_t" value="${esc(D.title)}">
+    <div class="two"><div><label class="f">Points for asking 1, 2 or 3</label><input id="d_pp" type="number" min="0" value="${D.postPts||0}"></div><div><label class="f">Extra points for creative photo</label><input id="d_p" type="number" min="0" value="${D.pts}"></div></div>
+    <label class="f">Hours to send photo</label><input id="d_h" type="number" min="1" value="${D.hours}">
+    <div class="two"><div><label class="f">Points lost if missed</label><input id="d_m" type="number" min="0" value="${D.penalty}"></div><div><label class="f">Reminder to post at</label><input id="d_r" type="time" value="${esc(D.remind)}"></div></div>`,
+  [{label:'Save',fn:()=>{Object.assign(D,{enabled:$('#d_on').checked,title:$('#d_t').value.trim()||'Daily Pick',hours:Math.max(1,+$('#d_h').value||8),pts:Math.max(0,+$('#d_p').value||0),postPts:Math.max(0,+$('#d_pp').value||0),penalty:Math.max(0,+$('#d_m').value||0),remind:$('#d_r').value})}},{label:'Cancel',cls:'ghost'}]);
+}
+/* Bonus pics: up to N a day, the leading partner rates each 0..max */
+const todayBonus=()=>S.bonusPics.filter(b=>b.date===dk(new Date()));
+function vBonus(){
+  const C=S.bonusCfg;if(!C||!C.enabled)return '';
+  const t=todayBonus(),waiting=S.bonusPics.filter(b=>b.status==='sent');
+  const earned=t.reduce((a,b)=>a+(b.pts||0),0),lastR=t.filter(b=>b.status==='rated').sort((a,b)=>(b.ratedAt||b.ts)-(a.ratedAt||a.ts))[0];
+  let line=isDom()?(waiting.length?`${waiting.length} pic${waiting.length>1?'s':''} waiting for your rating`:`${t.length}/${C.perDay} sent today`):(t.length<C.perDay?`Send a pic (${t.length}/${C.perDay} today)`:`All ${C.perDay} sent today`);
+  const ct=isDom()?(waiting.length?'Rate':'⏳'):(t.length<C.perDay?'📷':'✓');
+  return `<div class="card pick ${!isDom()&&t.length>=C.perDay&&!waiting.length?'done':''}" onclick="bonusTap()"><div class="grow"><h3>${esc(C.title)}: ${line}</h3><p>Up to ${C.maxPts} points each, ${C.perDay} a day · ${earned} earned today</p>${!isDom()&&lastR?`<div class="chips"><span class="chip">Last: ${lastR.pts}/${C.maxPts}${lastR.comment?' · “'+esc(lastR.comment.slice(0,40))+(lastR.comment.length>40?'…':'')+'”':''}</span></div>`:''}</div><div class="ct" style="font-size:20px">${ct}</div></div>`;
+}
+function bonusTap(){
+  const C=S.bonusCfg,t=todayBonus(),waiting=S.bonusPics.filter(b=>b.status==='sent');
+  const cfg=isDom()?[{label:'Settings',cls:'ghost',fn:()=>{setTimeout(bonusSettings,220)}}]:[];
+if(!isDom()){let ch=false;t.forEach(b=>{if(b.status==='rated'&&!b.seen){b.seen=true;ch=true}});if(ch)save();}
+  if(isDom()){
+    if(!waiting.length){sheet(C.title,`<p>${t.length}/${C.perDay} sent today.</p>${t.filter(b=>b.photo).map(b=>`<img class="proof" src="photos/${esc(b.photo)}" alt=""><p>${b.status==='rated'?`Rated ${b.pts}${b.comment?' · “'+esc(b.comment)+'”':''}`:''}</p>`).join('')}`,[...cfg,{label:'Close',cls:'ghost'}]);return}
+    const b=waiting[0];
+    sheet(`${C.title} (${waiting.length} to rate)`,`<img class="proof" src="photos/${esc(b.photo)}" alt="">${b.caption?`<p>“${esc(b.caption)}”</p>`:''}<p style="color:var(--mut)">Sent ${fmt(b.ts)}</p><label class="f">Say something about it (optional)</label><textarea id="b_cm" placeholder="Tell them what you think…"></textarea><p style="color:var(--mut);font-size:13px;margin:10px 0 0">Then tap a grade:</p><div class="opts" style="grid-template-columns:repeat(${C.maxPts+1},1fr)">${Array.from({length:C.maxPts+1},(_,n)=>`<div class="opt" style="padding:16px 4px" onclick="rateBonus('${b.id}',${n})"><div class="n" style="font-size:34px">${n}</div></div>`).join('')}</div><p style="color:var(--mut);font-size:13px">${esc(S.people.sub.name)} gets an alert with your grade and what you said.</p>`,[...cfg,{label:'Later',cls:'ghost'}]);return;
+  }
+  if(t.length>=C.perDay){sheet(C.title,`<p>All ${C.perDay} sent today. Earned ${t.reduce((a,b)=>a+(b.pts||0),0)} so far.</p>${bonusList(t)}`,[{label:'Close',cls:'ghost'}]);return}
+  sheet(C.title,`<p>Send ${esc(S.people.dom.name)} your best one. They rate it 0 to ${C.maxPts}. (${t.length}/${C.perDay} today)</p><label class="f">Caption (optional)</label><input id="b_cap"><input id="b_ph" type="file" accept="image/*" style="margin-top:10px">${t.length?'<h3 style="margin:18px 0 4px">Sent today</h3>'+bonusList(t):''}`,
+    [{label:'Send',fn:()=>{sendBonus()}},{label:'Cancel',cls:'ghost'}]);
+}
+async function sendBonus(){
+  const f=$('#b_ph').files[0],cap=$('#b_cap').value.trim();
+  if(!f){toast('Pick a photo first');setTimeout(bonusTap,300);return}
+  if(todayBonus().length>=S.bonusCfg.perDay)return;
+  toast('Sending…');
+  try{const name=await uploadPhoto(f);S.bonusPics.push({id:uid(),date:dk(new Date()),photo:name,caption:cap,ts:Date.now(),status:'sent'});render();toast('Sent to '+S.people.dom.name)}catch(e){toast('Photo did not send, try again')}
+}
+function bonusList(t){const C=S.bonusCfg;return t.map(b=>`<img class="proof" src="photos/${esc(b.photo)}" alt="">${b.caption?`<p style="margin:0">“${esc(b.caption)}”</p>`:''}${b.status==='rated'?`<p><b>${esc(DOM())} gave it ${b.pts}/${C.maxPts}</b>${b.comment?`<br>${esc(DOM())}: “${esc(b.comment)}”`:''}</p>`:`<p style="color:var(--mut)">⏳ Waiting for ${esc(DOM())} to rate it</p>`}`).join('')}
+function bonusSeen(id){const b=S.bonusPics.find(x=>x.id===id),C=S.bonusCfg;if(!b)return;b.seen=true;save();sheet(`${C.title}: ${b.pts}/${C.maxPts}`,bonusList([b]),[{label:'Close',cls:'ghost'}])}
+function rateBonus(id,n){
+  const b=S.bonusPics.find(x=>x.id===id);if(!b||b.status!=='sent')return;
+  b.status='rated';b.pts=n;const cmEl=$('#b_cm');b.comment=cmEl?cmEl.value.trim().slice(0,500):'';b.ratedAt=Date.now();b.seen=false;
+  S.ledger.push({id:uid(),ts:Date.now(),delta:n,reason:`${S.bonusCfg.title}: rated ${n}/${S.bonusCfg.maxPts}`,by:'dom',kind:'approve',ref:'bonusPic'});
+  S.photoLog.push({id:uid(),photo:b.photo,title:`${S.bonusCfg.title} (${n})`,date:b.date,ts:b.ts,status:'rated '+n});
+  closeSheet();render();toast(`Rated ${n}`);
+  if(S.bonusPics.some(x=>x.status==='sent'))setTimeout(bonusTap,300);
+}
+function bonusSettings(){
+  const C=S.bonusCfg;
+  sheet('Bonus pic settings',`<label class="ck"><input type="checkbox" id="c_on" ${C.enabled?'checked':''}> Turned on</label><label class="f">Name</label><input id="c_t" value="${esc(C.title)}">
+    <div class="two"><div><label class="f">Pics per day</label><input id="c_n" type="number" min="1" value="${C.perDay}"></div><div><label class="f">Most points per pic</label><input id="c_p" type="number" min="1" max="10" value="${C.maxPts}"></div></div>`,
+  [{label:'Save',fn:()=>{Object.assign(C,{enabled:$('#c_on').checked,title:$('#c_t').value.trim()||'Bonus Pics',perDay:Math.max(1,+$('#c_n').value||3),maxPts:Math.min(10,Math.max(1,+$('#c_p').value||3))})}},{label:'Cancel',cls:'ghost'}]);
+}
+/* Toy bonus: blind pick 1/2/3 or own pick with a pic → pic starts the timer → after N hours points by size */
+const activePlug=()=>S.plugs.find(p=>p.date===dk(new Date()))||S.plugs.find(p=>['wearing','done'].includes(p.status));
+function vPlug(){
+  const C=S.plugCfg;if(!C||!C.enabled)return '';
+  const p=activePlug(),dom=S.people.dom.name,sub=S.people.sub.name;let line,ct,cls='';
+  if(!p)line=isDom()?`Waiting for ${esc(sub)}`:`Ask ${esc(dom)} 1, 2 or 3, or pick your own`,ct=isDom()?'⏳':'Start';
+  else if(p.status==='options')line=isDom()?'1, 2 or 3? Blind pick one.':`Waiting for ${esc(dom)} to pick`,ct=isDom()?'Pick':'⏳';
+  else if(p.status==='chosen')line=isDom()?`${p.mode==='blind'?'#'+p.chosen+' picked':'Picked their own'} · waiting for the pic`:`${p.mode==='blind'?'#'+p.chosen+' picked':'Your pick'} · send the in-place pic`,ct=isDom()?'⏳':'📷';
+  else if(p.status==='wearing'){const left=p.startAt+C.hours*3600e3-tnow();line=left>0?`${leftTxt(left)} to go`:(isDom()?'Time is up, waiting for '+esc(SUB()):'Time is up! Tap Done');ct=left>0?'⏳':(isDom()?'⏳':'Done')}
+  else if(p.status==='done')line=isDom()?'Done. Award the points.':`Done, waiting for ${esc(dom)}`,ct=isDom()?'Award':'⏳';
+  else line=`Done for today ❤ (+${p.pts||0})`,ct='✓',cls='done';
+  return `<div class="card pick ${cls}" onclick="plugTap()"><div class="grow"><h3>${esc(C.title)}: ${line}</h3><p>+${C.blindPts} blind pick or +${C.choicePts} own pick · then ${C.hours}+ hours for ${C.sizes.join('/')} by size</p></div><div class="ct" style="font-size:20px">${ct}</div></div>`;
+}
+const plugPics=p=>[p.before?`<p style="color:var(--mut);margin-bottom:0">Before</p><img class="proof" src="photos/${esc(p.before)}" alt="">`:'',p.inplace?`<p style="color:var(--mut);margin-bottom:0">In place · ${fmt(p.inplaceAt||p.startAt)}</p><img class="proof" src="photos/${esc(p.inplace)}" alt="">`:''].join('');
+function plugTap(){
+  const C=S.plugCfg,p=activePlug(),dom=S.people.dom.name;
+  const cfg=isDom()?[{label:'Settings',cls:'ghost',fn:()=>{setTimeout(plugSettings,220)}}]:[];
+  if(!p){
+    if(isDom()){sheet(C.title,'<p>Waiting for '+esc(SUB())+' to start.</p>',[...cfg,{label:'Close',cls:'ghost'}]);return}
+    sheet(C.title,`<p><b>Blind pick (+${C.blindPts}):</b> lay out 3 and ask ${esc(dom)} 1, 2 or 3. A before pic is optional.</p><p><b>Your pick (+${C.choicePts}):</b> choose one yourself and send a pic of it.</p><label class="f">Before pic</label><input id="g_ph" type="file" accept="image/*">`,
+      [{label:'Ask 1, 2 or 3',fn:()=>{plugStart('blind')}},{label:'I picked (send pic)',fn:()=>{plugStart('choice')}},{label:'Cancel',cls:'ghost'}]);return;
+  }
+  if(p.status==='options'){
+    sheet(isDom()?'Blind pick: 1, 2 or 3?':'You asked',(p.before?plugPics(p):'')+`<div class="opts">${[1,2,3].map(n=>`<div class="opt" ${isDom()?`onclick="plugChoose(${n})"`:''} style="padding:22px 8px"><div class="n" style="font-size:44px">${n}</div></div>`).join('')}</div>`+(isDom()?'':`<p>Waiting for ${esc(dom)} to pick.</p>`),[...cfg,{label:'Close',cls:'ghost'}]);return;
+  }
+  if(p.status==='chosen'){
+    const what=p.mode==='blind'?`${esc(dom)} picked #${p.chosen}`:'Your pick';
+    if(isDom()){sheet(C.title,plugPics(p)+'<p>Waiting for the in-place pic. The timer starts when they sends it.</p>',[...cfg,{label:'Close',cls:'ghost'}]);return}
+    sheet(what,plugPics(p)+`<p>Send a pic of it where it should be. Your ${C.hours} hours start when it's sent.</p><input id="g_ph" type="file" accept="image/*">`,[{label:'Send pic',fn:()=>{plugInPlace()}},{label:'Close',cls:'ghost'}]);return;
+  }
+  if(p.status==='wearing'){
+    const left=p.startAt+C.hours*3600e3-tnow();
+    const acts=!isDom()&&left<=0?[{label:'Done ✓',fn:()=>{p.status='done';p.doneAt=Date.now();toast('Sent to '+dom)}}]:[];
+    sheet(C.title,plugPics(p)+`<p><b>${left>0?leftTxt(left):'Time is up'}</b>${left>0?` · ${isDom()?'they':'you'} can finish after ${C.hours} hours`:''}</p>`,[...acts,...cfg,{label:'Close',cls:'ghost'}]);return;
+  }
+  if(p.status==='done'&&isDom()){
+    const mins=Math.round((p.doneAt-p.startAt)/60e3);
+    sheet('Award points',plugPics(p)+`<p>Worn ${Math.floor(mins/60)}h ${mins%60}m. Tap points for the size:</p><div class="opts" style="grid-template-columns:repeat(${C.sizes.length},1fr)">${C.sizes.map(n=>`<div class="opt" style="padding:16px 4px" onclick="plugAward(${n})"><div class="n" style="font-size:30px">${n}</div></div>`).join('')}</div>`,[...cfg,{label:'Later',cls:'ghost'}]);return;
+  }
+  sheet(C.title,plugPics(p)+(p.status==='approved'?`<p>Awarded +${p.pts} ❤</p>`:`<p>Waiting for ${esc(dom)} to award points.</p>`),[...cfg,{label:'Close',cls:'ghost'}]);
+}
+async function plugStart(mode){
+  if(S.plugs.some(p=>p.date===dk(new Date())))return;
+  const f=$('#g_ph').files[0],C=S.plugCfg;
+  if(mode==='choice'&&!f){toast('Add a pic of your pick first');setTimeout(plugTap,300);return}
+  let before='';if(f){toast('Sending pic…');try{before=await uploadPhoto(f)}catch(e){toast('Pic did not send, try again');return}}
+  const pts=mode==='blind'?C.blindPts:C.choicePts;
+  S.plugs.push({id:uid(),date:dk(new Date()),mode,before,status:mode==='blind'?'options':'chosen',ts:Date.now(),startPts:pts});
+  if(pts)S.ledger.push({id:uid(),ts:Date.now(),delta:pts,reason:`${C.title}: ${mode==='blind'?'asked 1, 2 or 3':'own pick'}`,by:'sub'});
+  render();toast((mode==='blind'?'Asked ':'Sent to ')+S.people.dom.name+(pts?` · +${pts} ❤`:''));
+}
+function plugChoose(n){const p=activePlug();if(!p||p.status!=='options')return;p.chosen=n;p.status='chosen';closeSheet();render();toast(`Picked #${n}`)}
+async function plugInPlace(){
+  const p=activePlug(),f=$('#g_ph').files[0];if(!p||p.status!=='chosen')return;
+  if(!f){toast('Add the pic first');setTimeout(plugTap,300);return}
+  toast('Sending pic…');
+  try{p.inplace=await uploadPhoto(f);p.startAt=p.inplaceAt=Date.now();p.status='wearing';render();toast(`Timer started: ${S.plugCfg.hours} hours`)}catch(e){toast('Pic did not send, try again')}
+}
+function plugAward(n){
+  const p=activePlug(),C=S.plugCfg;if(!p||p.status!=='done')return;
+  p.status='approved';p.pts=n;
+  S.ledger.push({id:uid(),ts:Date.now(),delta:n,reason:`${C.title}: +${n}`,by:'dom',kind:'approve'});
+  [p.before,p.inplace].filter(Boolean).forEach(ph=>S.photoLog.push({id:uid(),photo:ph,title:`${C.title} (+${n})`,date:p.date,ts:p.ts,status:'approved'}));
+  closeSheet();render();toast(`Awarded +${n}`);
+}
+function plugSettings(){
+  const C=S.plugCfg;
+  sheet('Plug Bonus settings',`<label class="ck"><input type="checkbox" id="g_on" ${C.enabled?'checked':''}> Turned on</label><label class="f">Name</label><input id="g_t" value="${esc(C.title)}">
+    <div class="two"><div><label class="f">Points: blind pick</label><input id="g_b" type="number" min="0" value="${C.blindPts}"></div><div><label class="f">Points: own pick</label><input id="g_c" type="number" min="0" value="${C.choicePts}"></div></div>
+    <label class="f">Hours before they can finish</label><input id="g_h" type="number" min="0.5" step="0.5" value="${C.hours}">
+    <label class="f">Size points (comma separated)</label><input id="g_s" value="${C.sizes.join(', ')}">`,
+  [{label:'Save',fn:()=>{const sz=$('#g_s').value.split(',').map(x=>Math.round(+x)).filter(x=>x>0).slice(0,6);
+    Object.assign(C,{enabled:$('#g_on').checked,title:$('#g_t').value.trim()||'Plug Bonus',blindPts:Math.max(0,+$('#g_b').value||0),choicePts:Math.max(0,+$('#g_c').value||0),hours:Math.max(0.5,+$('#g_h').value||2),sizes:sz.length?sz:[25,50,75,100]})}},{label:'Cancel',cls:'ghost'}]);
+}
+/* Quick tasks */
+function quickForm(){
+  sheet('Timed challenge',`<label class="f">Task</label><input id="f_t" placeholder="Bring me a drink">
+    <div class="two"><div><label class="f">Minutes to do it</label><input id="f_m" type="number" min="1" value="30"></div><div><label class="f">Points if on time</label><input id="f_p" type="number" min="0" value="1"></div></div>
+    <label class="ck"><input type="checkbox" id="f_hl" checked> Half points if finished late</label>
+    ${on('hidden')?`<label class="f">Keep it hidden until (optional)</label><input id="f_rv" type="datetime-local">`:''}
+    <label class="f">Points lost if late (only when half points is off)</label><input id="f_l" type="number" min="0" value="0">`,
+  [{label:'Send',fn:()=>{const title=$('#f_t').value.trim();if(!title){toast('Task needed');return false}
+    S.quick.push({id:uid(),title,mins:Math.max(1,+$('#f_m').value||30),pts:Math.max(0,+$('#f_p').value||0),penalty:Math.max(0,+$('#f_l').value||0),halfLate:$('#f_hl').checked,ts:Date.now(),done:false,expired:false,...(($('#f_rv')||{}).value&&new Date($('#f_rv').value).getTime()>Date.now()?{hidden:true,revealAt:new Date($('#f_rv').value).getTime()}:{})});toast(($('#f_rv')||{}).value?'Hidden until then 🤫':'Sent')}},{label:'Cancel',cls:'ghost'}]);
+}
+function quickTap(id){
+  const q=S.quick.find(x=>x.id===id),left=Math.max(0,Math.ceil((q.ts+q.mins*60e3-tnow())/60e3));
+  const acts=[{label:'Done ✓',fn:()=>{q.done=true;q.doneAt=Date.now();const onTime=!q.late&&tnow()<=q.ts+q.mins*60e3,pts=onTime?q.pts:(q.halfLate?Math.ceil(q.pts/2):0);
+    if(pts){addPts(pts,(onTime?'Timed challenge: ':'Timed challenge (late, half): ')+q.title);toast(`+${pts} ❤`)}else toast('Marked done')}}];
+  if(q.hidden)acts.length=0;
+  if(!isDom()&&on('extensions')&&!q.ext)acts.push({label:'Ask for more time',cls:'ghost',fn:()=>{setTimeout(()=>extAsk(id),220)}});
+  if(isDom()&&q.ext&&q.ext.status==='asked')acts.push({label:`+${q.ext.mins} min?`,cls:'ghost',fn:()=>{setTimeout(()=>extTap(id),220)}});
+  if(isDom())acts.push({label:'Cancel task',cls:'danger',fn:()=>{S.quick=S.quick.filter(x=>x.id!==id)}});
+  acts.push({label:'Close',cls:'ghost'});
+  sheet(q.title,`<p><b>${q.late||left<=0?'Time is up':left+' minutes left'}${S.pause?' (paused)':''}</b><br><small style="color:var(--mut)">Sent ${fmt(q.ts)}${q.pts?` · +${q.pts} if on time`:''}${q.halfLate&&q.pts?` · +${Math.ceil(q.pts/2)} if late`:''}${q.penalty&&!q.halfLate?` · −${q.penalty} if late`:''}</small></p>`,acts);
+}
+function habitForm(h){
+  const e=h||{title:'',emoji:'',desc:'',target:1,points:1,days:[0,1,2,3,4,5,6],needsPhoto:false,needsApproval:false,bonusBy:'',bonusPts:0,missPenalty:0,remind:''};
+  sheet(h?'Edit habit':'New habit',`
+    <label class="f">Title</label><input id="f_t" value="${esc(e.title)}">
+    <label class="f">Emoji</label><input id="f_e" value="${esc(e.emoji)}">
+    <label class="f">Description</label><textarea id="f_d">${esc(e.desc)}</textarea>
+    <div class="two"><div><label class="f">Times per day</label><input id="f_n" type="number" min="1" value="${e.target}"></div>
+    <div><label class="f">Points when done</label><input id="f_p" type="number" value="${e.points}"></div></div>
+    <label class="f">Days</label><div class="days">${DAYN.map((d,i)=>`<label class="${e.days.includes(i)?'on':''}" onclick="this.classList.toggle('on')" data-d="${i}">${d[0]}${d[1]}</label>`).join('')}</div>
+    <label class="ck"><input type="checkbox" id="f_ph" ${e.needsPhoto?'checked':''}> Needs a photo to get points</label>
+    <label class="ck"><input type="checkbox" id="f_ap" ${e.needsApproval?'checked':''}> ${esc(S.people.dom.name)} has to OK it first</label>
+    <div class="two"><div><label class="f">Early bonus if done by</label><input id="f_bb" type="time" value="${esc(e.bonusBy)}"></div><div><label class="f">Bonus points</label><input id="f_bp" type="number" min="0" value="${e.bonusPts}"></div></div>
+    <div class="two"><div><label class="f">Points lost if missed</label><input id="f_mp" type="number" min="0" value="${e.missPenalty}"></div><div><label class="f">Reminder time</label><input id="f_rm" type="time" value="${esc((e.remind||'').split(',')[0])}"></div></div>
+    <p style="color:var(--mut);font-size:13px">Photo tasks always go to ${esc(S.people.dom.name)} for an OK. Missed points come off just after midnight.</p>`,
+  [{label:'Save',fn:()=>{
+    const title=$('#f_t').value.trim();if(!title){toast('Title needed');return false}
+    const days=[...document.querySelectorAll('.days label.on')].map(l=>+l.dataset.d);
+    const v={title,emoji:$('#f_e').value.trim(),desc:$('#f_d').value.trim(),target:Math.max(1,+$('#f_n').value||1),points:+$('#f_p').value||0,days,
+      needsPhoto:$('#f_ph').checked,needsApproval:$('#f_ap').checked,bonusBy:$('#f_bb').value,bonusPts:Math.max(0,+$('#f_bp').value||0),missPenalty:Math.max(0,+$('#f_mp').value||0),remind:$('#f_rm').value};
+    if(h)Object.assign(h,v);else S.habits.push({id:uid(),created:dk(new Date()),log:{},awarded:{},...v});
+  }},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* Rewards */
+function vRewards(){
+  const heart='<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  return `<div class="balance">${canEdit()?`<button onclick="adjustPts(-1)">−</button>`:''}${heart}<span>${balance()}</span>${canEdit()?`<button onclick="adjustPts(1)">+</button>`:''}</div>`+(on('levels')?vLevel():'')+(on('goal')?vGoal():'')+vGifts()+(on('wishlist')?vWishes():'')+(on('mystery')?vMystery():'')+(isDom()&&on('rewardJar')?card('jar','rewardJar()','🫙 Reward jar','Draw a random reward to give for free','Draw'):'')+sec('Rewards')+
+  (S.rewards.length?S.rewards.map(r=>`<div class="card" onclick="rewardTap('${r.id}')"><div class="grow"><h3>${esc(r.title)}</h3><p>${esc(r.desc)}</p><p style="margin-top:10px">Cost: ${r.cost}</p></div><div class="ct">${r.redeemed}</div></div>`).join(''):`<div class="empty">No rewards yet. Tap + to add one.</div>`)+(on('wishlist')?vWishSub():'');
+}
+function adjustPts(sign){
+  const eb=sign<0&&isDom();
+  sheet(sign>0?'Give points':'Take points',`<label class="f">How many</label><input id="f_a" type="number" min="1" value="1"><label class="f">Reason (optional)</label><input id="f_r" placeholder="${sign>0?'Extra good job':'Broke a rule'}">${eb?`<label class="f">Let them earn it back by (optional)</label><input id="f_eb" placeholder="Write 20 lines"><label class="f">Points they get back</label><input id="f_ebp" type="number" min="1" placeholder="All of them">`:''}`,
+  [{label:sign>0?'Give':'Take',fn:()=>{const a=Math.abs(+$('#f_a').value||0);if(!a)return false;const reason=$('#f_r').value.trim()||(sign>0?'Bonus':'Deduction'),id=uid();
+    S.ledger.push({id,ts:Date.now(),delta:sign*a,reason,by:S.role,...(sign<0?{kind:'deduct'}:{})});
+    if(eb){const t=$('#f_eb').value.trim();if(t)S.earnbacks.push({id:uid(),ledgerId:id,reason,task:t,pts:Math.min(a,Math.max(1,+$('#f_ebp').value||a)),status:'open',ts:Date.now()})}
+    toast(`${sign>0?'+':'−'}${a} ❤`)}},{label:'Cancel',cls:'ghost'}]);
+}
+function rewardTap(id){
+  const r=S.rewards.find(x=>x.id===id),b=balance(),short=r.cost-b;
+  const acts=[{label:`Redeem (−${r.cost})`,fn:()=>{if(short>0&&!S.allowNegative){toast(`Need ${short} more`);return false}
+    let pick='';if(r.ask){pick=$('#rw_a').value.trim();if(!pick){toast('Fill in your pick first');return false}}
+    addPts(-r.cost,'Redeemed: '+r.title+(pick?' · '+pick:''),'redeem');r.redeemed++;toast('Redeemed! 🎉')}}];
+  if(canEdit())acts.push({label:'Edit',cls:'ghost',fn:()=>{setTimeout(()=>rewardForm(r),220)}},{label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this reward?'))return false;S.rewards=S.rewards.filter(x=>x.id!==id)}});
+  sheet(r.title,`<p>${esc(r.desc)}</p><p>Cost: <b>${r.cost}</b> · Balance: <b>${b}</b>${short>0?`<br><small style="color:var(--mut)">${short} more points needed</small>`:''}<br><small style="color:var(--mut)">Redeemed ${r.redeemed} time${r.redeemed==1?'':'s'}</small></p>${r.ask?`<label class="f">${esc(r.ask)}</label><input id="rw_a">`:''}`,acts);
+}
+function rewardForm(r){
+  const e=r||{title:'',desc:'',cost:10};
+  sheet(r?'Edit reward':'New reward',`<label class="f">Title</label><input id="f_t" value="${esc(e.title)}"><label class="f">Description</label><textarea id="f_d">${esc(e.desc)}</textarea><label class="f">Cost (points)</label><input id="f_c" type="number" min="0" value="${e.cost}"><label class="f">Question they answer when redeeming (optional)</label><input id="f_ask" value="${esc(e.ask||'')}" placeholder="What do you pick for date night?">`,
+  [{label:'Save',fn:()=>{const title=$('#f_t').value.trim();if(!title){toast('Title needed');return false}const v={title,desc:$('#f_d').value.trim(),cost:Math.max(0,+$('#f_c').value||0),ask:$('#f_ask').value.trim()};if(r)Object.assign(r,v);else S.rewards.push({id:uid(),redeemed:0,...v})}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* Punishments */
+function vPunish(){
+  const open=S.punishActive.filter(p=>!p.done),done=S.punishActive.filter(p=>p.done).slice(-5).reverse();
+  let h='';
+  if(open.length)h+=`<h2 class="sec">Assigned</h2>`+open.map(p=>`<div class="card" onclick="activeTap('${p.id}')"><div class="grow"><h3>${esc(p.title)} ${esc(p.emoji)}</h3><p>${esc(p.note||'')}</p><p style="margin-top:6px;font-size:13px">Assigned ${fmt(p.assigned)}</p></div><div class="ct">!</div></div>`).join('');
+  if(!S.punishActive.length)h+=`<div class="intro"><h2>Get started with punishments</h2><p>Pick one from the list to assign it, or add your own with +.</p></div>`;
+  else h+=`<h2 class="sec">Library</h2>`;
+  h+=S.punishLib.map(p=>`<div class="card" onclick="libTap('${p.id}')"><div class="grow"><h3>${esc(p.title)} ${esc(p.emoji)}</h3>${p.desc?`<p>${esc(p.desc)}</p>`:''}</div><div class="ct">+</div></div>`).join('');
+  if(done.length)h+=`<h2 class="sec">Done recently</h2>`+done.map(p=>`<div class="li"><div class="grow">${esc(p.emoji)} ${esc(p.title)}<br><small>Done ${fmt(p.doneAt)}</small></div></div>`).join('');
+  return h;
+}
+function libTap(id){
+  const p=S.punishLib.find(x=>x.id===id);
+  const acts=[];
+  if(canEdit())acts.push({label:'Assign',fn:()=>{S.punishActive.push({id:uid(),libId:id,title:p.title,emoji:p.emoji,note:$('#f_n').value.trim(),assigned:Date.now(),done:false});toast('Assigned')}});
+  if(canEdit())acts.push({label:'Edit',cls:'ghost',fn:()=>{setTimeout(()=>punishForm(p),220)}},{label:'Delete',cls:'danger',fn:()=>{if(!sure('Remove from library?'))return false;S.punishLib=S.punishLib.filter(x=>x.id!==id)}});
+  sheet(`${p.title} ${p.emoji}`,`${p.desc?`<p>${esc(p.desc)}</p>`:''}${canEdit()?`<label class="f">Details for this time (optional)</label><input id="f_n" placeholder="e.g. 50 lines, 10 minutes">`:'<p style="color:var(--mut)">Only the Dominant can assign punishments.</p>'}`,acts);
+}
+function activeTap(id){
+  const p=S.punishActive.find(x=>x.id===id);
+  const acts=[{label:'Mark done',fn:()=>{p.done=true;p.doneAt=Date.now();toast('Marked done')}}];
+  if(canEdit())acts.push({label:'Cancel it',cls:'danger',fn:()=>{S.punishActive=S.punishActive.filter(x=>x.id!==id)}});
+  sheet(`${p.title} ${p.emoji}`,`<p>${esc(p.note||'No extra details.')}</p><p style="color:var(--mut)">Assigned ${fmt(p.assigned)}</p>`,acts);
+}
+function punishForm(p){
+  const e=p||{title:'',emoji:'',desc:''};
+  sheet(p?'Edit punishment':'Custom punishment',`<label class="f">Title</label><input id="f_t" value="${esc(e.title)}"><label class="f">Emoji</label><input id="f_e" value="${esc(e.emoji)}"><label class="f">Description</label><textarea id="f_d">${esc(e.desc)}</textarea>`,
+  [{label:'Save',fn:()=>{const title=$('#f_t').value.trim();if(!title){toast('Title needed');return false}const v={title,emoji:$('#f_e').value.trim(),desc:$('#f_d').value.trim()};if(p)Object.assign(p,v);else S.punishLib.push({id:uid(),...v})}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* Notes */
+function vNotes(){
+  return S.notes.map(n=>`<div class="card" onclick="openNotes('${n.id}')"><div class="grow"><h3 style="font-weight:500;font-size:21px">${esc(n.name)}</h3>${n.items.length?`<p>${n.items.length} item${n.items.length==1?'':'s'}</p>`:''}</div><button class="pill">${n.items.length?'Open':'Begin'}</button></div>`).join('')||`<div class="empty">No note categories.</div>`;
+}
+function openNotes(id){
+  const n=S.notes.find(x=>x.id===id);
+  const items=n.items.map(it=>`<div class="li"><div class="grow">${esc(it.text)}${n.limits?`<span class="tag ${it.hard?'hard':''}">${it.hard?'Hard':'Soft'}</span>`:''}<br><small>${esc(S.people[it.by]?.name||'')} · ${fmt(it.ts)}</small></div>${n.limits?`<button class="x" title="Hard/Soft" onclick="togHard('${id}','${it.id}')">⇄</button>`:''}<button class="x" onclick="delNote('${id}','${it.id}')">✕</button></div>`).join('')||'<p style="color:var(--mut)">Nothing here yet. Add the first one below.</p>';
+  sheet(n.name,`${items}<div class="addrow"><input id="f_ni" placeholder="Add to ${esc(n.name)}…" onkeydown="if(event.key==='Enter')addNote('${id}')"><button class="pill" onclick="addNote('${id}')">Add</button></div>${n.limits?'<p style="color:var(--mut);font-size:13px">Tap ⇄ to switch an item between Hard and Soft limit.</p>':''}`,
+  canEdit()?[{label:'Done',cls:'ghost'},{label:'Rename / delete list',cls:'ghost',fn:()=>{setTimeout(()=>noteCatForm(n),220)}}]:[{label:'Done',cls:'ghost'}]);
+}
+function addNote(id){const v=$('#f_ni').value.trim();if(!v)return;S.notes.find(x=>x.id===id).items.push({id:uid(),text:v,by:S.role,ts:Date.now(),hard:false});save();openNotes(id);render()}
+function delNote(id,iid){if(!sure('Delete this item?'))return;const n=S.notes.find(x=>x.id===id);n.items=n.items.filter(i=>i.id!==iid);save();openNotes(id);render()}
+function togHard(id,iid){const it=S.notes.find(x=>x.id===id).items.find(i=>i.id===iid);it.hard=!it.hard;save();openNotes(id)}
+function noteCatForm(n){
+  const acts=[{label:'Save',fn:()=>{const name=$('#f_t').value.trim();if(!name)return false;if(n)n.name=name;else S.notes.push({id:uid(),name,items:[]})}},{label:'Cancel',cls:'ghost'}];
+  if(n)acts.push({label:'Delete list',cls:'danger',fn:()=>{if(!sure(`Delete "${n.name}" and everything in it?`))return false;S.notes=S.notes.filter(x=>x.id!==n.id)}});
+  sheet(n?'Edit list':'New list',`<label class="f">Name</label><input id="f_t" value="${esc(n?n.name:'')}" placeholder="e.g. Aftercare, Protocols">`,acts);
+}
+
+/* Chat */
+function openChat(){
+  const msgs=S.chat.map(m=>`<div class="m ${m.by===S.role?'me':''}">${esc(m.text)}<small>${esc(S.people[m.by].name)} · ${fmt(m.ts)}</small></div>`).join('')||'<p style="color:var(--mut)">No messages yet.</p>';
+  sheet('Messages',`<div class="msgs" id="msgs">${msgs}</div><div class="addrow"><input id="f_msg" placeholder="Message ${esc(S.people[isDom()?'sub':'dom'].name)}…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="pill" onclick="sendMsg()">Send</button></div>`,[{label:'Close',cls:'ghost'}]);
+  const box=$('#msgs');box.scrollTop=box.scrollHeight;
+}
+function sendMsg(){const v=$('#f_msg').value.trim();if(!v)return;S.chat.push({id:uid(),by:S.role,text:v,ts:Date.now()});save();openChat();setTimeout(()=>$('#f_msg').focus(),50)}
+
+/* Drawer */
+function openDrawer(){
+  const me=S.people[S.role];
+  $('#drawer').innerHTML=`
+  <div class="av bigav">${esc((me.name[0]||'?').toUpperCase())}</div>
+  <div class="grp"><div class="gh" onclick="this.parentNode.classList.toggle('open')">👤 Account <span>⌄</span></div><div class="gb">
+    <div class="row" onclick="nameForm()"><div class="ric">✎</div>Names & titles</div></div></div>
+  <div class="grp open"><div class="gh" onclick="this.parentNode.classList.toggle('open')">🔔 Activity <span>⌄</span></div><div class="gb">
+    <div class="row" onclick="closeDrawer();buildOpen()"><div class="ric">🛠</div>Build our app</div>
+    <div class="row" onclick="closeDrawer();ideasOpen()"><div class="ric">💡</div>App Ideas</div>
+    ${on('report')?`<div class="row" onclick="showReport(0)"><div class="ric">📋</div>Weekly report card</div>`:''}
+    <div class="row" onclick="showHistory()"><div class="ric">🕘</div>Points & reward history</div>
+    <div class="row" onclick="showCalendar()"><div class="ric">📅</div>Calendar</div>
+    <div class="row" onclick="showPhotos()"><div class="ric">📷</div>Photo proof</div></div></div>
+  <div class="grp open"><div class="gh" onclick="this.parentNode.classList.toggle('open')">⚙️ Settings <span>⌄</span></div><div class="gb">
+    <div style="padding:4px 8px;color:var(--mut);font-size:13px">Signed in as <b>${esc(S.people[S.role].name)}</b></div>
+    <div class="row" onclick="passwordForm()"><div class="ric">🔑</div>Change my password</div>
+    <div class="row" onclick="privacyForm()"><div class="ric">🔐</div>Privacy & data</div>
+    <div class="row" onclick="enablePush()"><div class="ric">🔔</div>Turn on notifications for this phone</div>
+    <div class="row" onclick="pinForm()"><div class="ric">🔒</div>${lget(KEY+'.pin')?'Change or remove PIN':'Lock this phone with a PIN'}</div>
+    <label class="sw">Auto-approve if ${esc(S.people.dom.name)} doesn't answer<select id="f_aa" style="width:auto" onchange="S.autoApproveHrs=+this.value;save()">${[0,2,6,12,24].map(v=>`<option value="${v}" ${S.autoApproveHrs==v?'selected':''}>${v?v+' hrs':'Never'}</option>`).join('')}</select></label>
+    <label class="sw">Discreet name & icon<input type="checkbox" ${S.discreet?'checked':''} onchange="S.discreet=this.checked;save();nativeSync();openDrawer();toast(DYNA?'App name and icon updated':'Re-add to home screen to see it')"></label>
+    ${S.discreet?`<div style="padding:0 8px 8px"><input id="f_dname" value="${esc(S.discreetName)}" onchange="S.discreetName=this.value.trim()||'Daily Habits';save();nativeSync()"></div>`:''}
+    ${isDom()?`<div class="row" onclick="closeDrawer();pickSettings()"><div class="ric">👙</div>Daily Pick settings</div><div class="row" onclick="closeDrawer();bonusSettings()"><div class="ric">📸</div>Bonus pic settings</div><div class="row" onclick="closeDrawer();plugSettings()"><div class="ric">⭐</div>${esc(S.plugCfg.title)} settings</div><div class="row" onclick="closeDrawer();streakSettings()"><div class="ric">🔥</div>Streak & praise settings</div><div class="row" onclick="closeDrawer();levelSettings()"><div class="ric">🎀</div>Levels</div><div class="row" onclick="closeDrawer();mysterySettings()"><div class="ric">🎁</div>Mystery box</div>`:''}
+    <label class="sw">Only ${esc(S.people.dom.name)} can edit lists & points<input type="checkbox" ${S.lockSub?'checked':''} onchange="S.lockSub=this.checked;render();openDrawer()"></label>
+    <label class="sw">Allow redeeming into negative points<input type="checkbox" ${S.allowNegative?'checked':''} onchange="S.allowNegative=this.checked;save()"></label>
+    <div class="row" onclick="exportData()"><div class="ric">⬇</div>Export backup</div>
+    <div class="row" onclick="$('#imp').click()"><div class="ric">⬆</div>Import backup</div>
+    <div class="row" onclick="signOut()"><div class="ric">⎋</div>Sign out of this phone</div></div></div>
+  <div class="ver">Our Dynamic v1.0 · saved on your own server, shared by both phones</div>`;
+  $('#drawer').classList.add('on');$('#dscrim').classList.add('on');
+}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#dscrim').classList.remove('on')}
+
+function nameForm(){
+  closeDrawer();
+  const d=S.people.dom,s=S.people.sub;
+  sheet('Names & titles',`<p class="gmut small">You sign in with these names.</p><label class="f">Leading partner's name</label><input id="f_dn" value="${esc(d.name)}"><label class="f">Their title</label><input id="f_dt" value="${esc(d.title)}"><label class="f">Following partner's name</label><input id="f_sn" value="${esc(s.name)}"><label class="f">Their title</label><input id="f_st" value="${esc(s.title)}">`,
+  [{label:'Save',fn:()=>{d.name=$('#f_dn').value.trim()||d.name;d.title=$('#f_dt').value.trim();s.name=$('#f_sn').value.trim()||s.name;s.title=$('#f_st').value.trim()}},{label:'Cancel',cls:'ghost'}]);
+}
+function showHistory(){
+  closeDrawer();
+  const rows=S.ledger.slice().reverse().map(e=>`<div class="stat"><span>${esc(e.reason)}<br><small style="color:var(--mut)">${fmt(e.ts)}</small></span><b style="color:${e.delta>=0?'var(--mint)':'var(--red)'}">${e.delta>=0?'+':''}${e.delta}</b></div>`).join('');
+  sheet('Points & reward history',`<div class="stat"><span>Current balance</span><b>${balance()}</b></div>${rows||'<p style="color:var(--mut)">No activity yet.</p>'}<div class="stat"><span>Starting balance</span><b>${S.startBalance}</b></div>`,[{label:'Close',cls:'ghost'}]);
+}
+function showWeekly(){
+  closeDrawer();
+  const now=new Date(),since=addD(now,-6);since.setHours(0,0,0,0);
+  const rows=S.habits.map(h=>{let due=0,ok=0;for(let i=0;i<7;i++){const d=addD(now,-i),k=dk(d);if(!h.days.includes(d.getDay())||k<h.created)continue;due++;if((h.log[k]||0)>=h.target)ok++}
+    return `<div class="stat"><span>${esc(h.emoji)} ${esc(h.title)}</span><b>${ok}/${due}</b></div>`}).join('');
+  const wk=S.ledger.filter(e=>e.ts>=since.getTime());
+  const earned=wk.filter(e=>e.delta>0).reduce((a,e)=>a+e.delta,0),spent=wk.filter(e=>e.delta<0).reduce((a,e)=>a-e.delta,0);
+  const pun=S.punishActive.filter(p=>p.assigned>=since.getTime()).length;
+  sheet('Last 7 days',`<div class="stat"><span>Points earned</span><b style="color:var(--mint)">+${earned}</b></div><div class="stat"><span>Points spent / taken</span><b style="color:var(--red)">−${spent}</b></div><div class="stat"><span>Punishments assigned</span><b>${pun}</b></div><h2 class="sec" style="font-size:16px">Habits completed (days)</h2>${rows}`,[{label:'Close',cls:'ghost'}]);
+}
+function exportData(){
+  closeDrawer();
+  sheet('Export backup','<p>Copy this text and save it somewhere safe, like a note or a file on your server. Import it later to restore.</p><textarea id="f_exp" readonly style="min-height:200px;font-size:12px">'+esc(JSON.stringify(S))+'</textarea>',
+  [{label:'Copy',fn:()=>{const t=$('#f_exp');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copied')).catch(()=>{t.select();toast('Selected, press copy')});return false;navigator.clipboard.writeText(t.value).then(()=>toast('Copied')).catch(()=>{t.select();toast('Selected, press copy')});return false}},{label:'Close',cls:'ghost'}]);
+}
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(d&&d.data&&d.data.state)d=d.data.state;if(!d.habits||!d.people)throw 0;S={...migrate(d),role:S.role,tab:S.tab};render();closeDrawer();toast('Backup imported')}catch(x){toast('Not a valid backup')}};r.readAsText(f);e.target.value=''};
+
+
+/* Calendar + photos */
+let calOff=0;
+function showCalendar(){
+  closeDrawer();
+  const base=new Date();base.setDate(1);base.setMonth(base.getMonth()+calOff);
+  const y=base.getFullYear(),m=base.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dk(new Date());
+  let cells=DAYN.map(d=>`<b>${d[0]}</b>`).join('')+'<span style="background:none"></span>'.repeat(first);
+  for(let d=1;d<=days;d++){const k=dk(new Date(y,m,d)),dow=new Date(y,m,d).getDay();
+    const due=S.habits.filter(h=>h.days.includes(dow)&&k>=h.created&&k<=today),ok=due.filter(h=>(h.log[k]||0)>=h.target).length;
+    const lv=!due.length?0:ok===due.length?4:ok/due.length>=.5?3:ok>0?2:1;
+    cells+=`<span class="${lv?'l'+lv:''} ${k===today?'today':''}" onclick="showDay('${k}')">${d}</span>`}
+  sheet(base.toLocaleString([], {month:'long',year:'numeric'}),`<div class="cal">${cells}</div><p style="color:var(--mut);font-size:13px">Darker green means more habits done that day. Tap a day for details.</p>`,
+  [{label:'‹ Prev',cls:'ghost',fn:()=>{calOff--;setTimeout(showCalendar,220)}},{label:'Next ›',cls:'ghost',fn:()=>{calOff++;setTimeout(showCalendar,220)}},{label:'Close',cls:'ghost',fn:()=>{calOff=0}}]);
+}
+function showDay(k){
+  const d=new Date(k+'T12:00'),dow=d.getDay();
+  const rows=S.habits.filter(h=>h.days.includes(dow)&&k>=h.created).map(h=>`<div class="stat"><span>${esc(h.emoji)} ${esc(h.title)}</span><b>${(h.log[k]||0)}/${h.target}</b></div>`).join('')||'<p style="color:var(--mut)">Nothing was due.</p>';
+  const pts=S.ledger.filter(e=>dk(new Date(e.ts))===k).map(e=>`<div class="stat"><span>${esc(e.reason)}</span><b style="color:${e.delta>=0?'var(--mint)':'var(--red)'}">${e.delta>=0?'+':''}${e.delta}</b></div>`).join('');
+  const ph=S.photoLog.filter(p=>p.date===k).map(p=>`<img src="photos/${esc(p.photo)}" alt="" onclick="openPhoto('${p.id}')">`).join('');
+  sheet(d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}),rows+(pts?`<h2 class="sec" style="font-size:16px">Points</h2>${pts}`:'')+(ph?`<h2 class="sec" style="font-size:16px">Photos</h2><div class="thumbs">${ph}</div>`:''),[{label:'Back to calendar',cls:'ghost',fn:()=>{setTimeout(showCalendar,220)}}]);
+}
+function showPhotos(){
+  closeDrawer();
+  const list=S.photoLog.slice().reverse().slice(0,60);
+  sheet('Photo proof',list.length?`<div class="thumbs">${list.map(p=>`<img src="photos/${esc(p.photo)}" alt="" loading="lazy" onclick="openPhoto('${p.id}')">`).join('')}</div>`:'<p style="color:var(--mut)">No photos yet. Photos show up here once they are approved or sent back.</p>',[{label:'Close',cls:'ghost'}]);
+}
+function openPhoto(id){const p=S.photoLog.find(x=>x.id===id);if(!p)return;
+  sheet(p.title,`<img class="proof" src="photos/${esc(p.photo)}" alt=""><p>${fmt(p.ts)} · ${esc(p.status)}</p>`,[{label:'Back',cls:'ghost',fn:()=>{setTimeout(showPhotos,220)}}]);}
+
+/* Notifications */
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const DYNA=window.DynAndroid||null; // set by the Dynamic Android app
+function nativeSync(){try{if(DYNA){DYNA.setRole(S.role);DYNA.setDiscreet(!!S.discreet,S.discreetName||'Daily Habits')}}catch(e){}}
+window.dynAlertsResult=function(on){PUSHOFF=!on;PUSHDENIED=false;render();
+  if(on){fetch('api/push/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role})}).catch(()=>{});toast('Notifications on, test sent')}
+  else toast('Notifications were not allowed. Allow them in Android settings for Dynamic.')};
+async function enablePush(){
+  closeDrawer();
+  if(DYNA){nativeSync();DYNA.enableAlerts(S.role);return}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(/iPhone|iPad/.test(navigator.userAgent)?'On iPhone: add to Home Screen first, then open it from there':'This browser can\'t do notifications');return}
+  try{
+    const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Notifications were not allowed');return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const key=(await (await fetch('api/push/key')).json()).key;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+    await fetch('api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role,sub})});
+    await fetch('api/push/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role})});
+    PUSHOFF=false;PUSHDENIED=false;render();toast('Notifications on, test sent');
+  }catch(e){toast('Could not turn on notifications')}
+}
+let PUSHOFF=false,PUSHDENIED=false;
+async function checkPush(){try{if(DYNA){nativeSync();const off=!DYNA.alertsOn();if(off!==PUSHOFF){PUSHOFF=off;if(!$('#sh').classList.contains('on'))render()}return}
+if(!('serviceWorker' in navigator)||!('PushManager' in window)||typeof Notification==='undefined')return;
+PUSHDENIED=Notification.permission==='denied';
+const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+const off=!(sub&&Notification.permission==='granted');if(sub)resubPush();
+if(off!==PUSHOFF){PUSHOFF=off;if(!$('#sh').classList.contains('on'))render()}}catch(e){}}
+async function resubPush(){ // keep this phone's role current on the server
+  if(DYNA){nativeSync();return}
+  try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub)await fetch('api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:S.role,sub})})}catch(e){}
+}
+
+/* PIN lock (this phone only) */
+async function hashPin(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('od:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let pinBuf='',pinMode=null,hiddenAt=0;
+function showLock(mode){
+  pinMode=mode;pinBuf='';const L=$('#lock');L.classList.add('on');
+  L.firstElementChild.textContent=mode==='set'?'Pick a 4-digit PIN':mode==='confirm'?'Type it again':'Enter PIN';
+  $('#lpad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button onclick="pinKey('${k}')">${k}</button>`).join('');
+  pinDots();
+  if(mode!=='unlock'){const b=document.createElement('button');b.className='pill ghost';b.textContent='Cancel';b.onclick=()=>L.classList.remove('on');$('#lpad').after(b);}
+  L.querySelectorAll('.pill.ghost').forEach((x,i,all)=>{if(i<all.length-(mode!=='unlock'?1:0))x.remove()});
+}
+function pinDots(){$('#ldots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}
+let pinFirst='';
+async function pinKey(k){
+  if(k==='⌫'){pinBuf=pinBuf.slice(0,-1);pinDots();return}
+  if(pinBuf.length>=4)return;pinBuf+=k;pinDots();if(pinBuf.length<4)return;
+  const hsh=await hashPin(pinBuf);
+  if(pinMode==='unlock'){if(hsh===lget(KEY+'.pin')){$('#lock').classList.remove('on')}else{toast('Wrong PIN');pinBuf='';pinDots()}}
+  else if(pinMode==='set'){pinFirst=hsh;showLock('confirm')}
+  else if(pinMode==='confirm'){if(hsh===pinFirst){lset(KEY+'.pin',hsh);$('#lock').classList.remove('on');toast('PIN set')}else{toast('Didn\'t match, start over');showLock('set')}}
+}
+function checkLock(){let live=0;try{live=+sessionStorage.getItem(KEY+'.live')||0;sessionStorage.removeItem(KEY+'.live')}catch(e){}if(lget(KEY+'.pin')&&Date.now()-live>15e3)showLock('unlock')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(lget(KEY+'.pin')&&Date.now()-hiddenAt>60e3&&hiddenAt)showLock('unlock')});
+function pinForm(){
+  closeDrawer();
+  if(!lget(KEY+'.pin')){showLock('set');return}
+  sheet('PIN lock','<p>This phone asks for the PIN when the app opens or after a minute away.</p>',[{label:'Change PIN',fn:()=>{setTimeout(()=>showLock('set'),220)}},{label:'Remove PIN',cls:'danger',fn:()=>{try{localStorage.removeItem(KEY+'.pin')}catch(e){}toast('PIN removed')}},{label:'Close',cls:'ghost'}]);
+}
+
+/* ===================== v0.4 extras ===================== */
+const tdy=()=>dk(new Date());
+const tnow=()=>S.pause?S.pause.start:Date.now(); // timers freeze while paused
+const sec=t=>`<h2 class="sec">${t}</h2>`;
+const mut=t=>`<p style="color:var(--mut);font-size:13px">${t}</p>`;
+
+/* ---- Rituals ---- */
+function ritualDone(r,k){const l=(r.log||{})[k]||[];return r.items.length>0&&r.items.every(i=>l.includes(i.id))}
+const ritualsOn=()=>S.rituals.filter(r=>r.on!==false&&r.items.length);
+function vRituals(){
+  const rs=ritualsOn();if(!rs.length)return '';const k=tdy();
+  return sec('Rituals')+rs.map(r=>{const n=((r.log||{})[k]||[]).filter(id=>r.items.some(i=>i.id===id)).length,done=ritualDone(r,k);
+    return `<div class="card ritual ${done?'done':''}" onclick="ritualTap('${r.id}')"><div class="grow"><h3>${esc(r.name)} ${esc(r.emoji)}</h3><p>${r.items.map(i=>(i.photo?'📷 ':'')+esc(i.text)).join(' · ')}</p><div class="chips">${r.pts?`<span class="chip">+${r.pts} when all done</span>`:''}${r.remind?`<span class="chip">🔔 ${t12(r.remind)}</span>`:''}</div></div><div class="ct">${n}/${r.items.length}</div></div>`}).join('');
+}
+function ritualTap(id){
+  const r=S.rituals.find(x=>x.id===id),k=tdy(),l=(r.log||{})[k]||[];
+  const acts=[{label:'Done',cls:'ghost'}];
+  if(canEdit())acts.push({label:'Edit',cls:'ghost',fn:()=>{setTimeout(()=>ritualForm(r),220)}});
+  sheet(`${r.name} ${r.emoji}`,r.items.map(i=>i.photo?ritualPhotoRow(r,i,k,l):`<label class="ck"><input type="checkbox" ${l.includes(i.id)?'checked':''} onchange="ritualCheck('${r.id}','${i.id}',this.checked)"> ${esc(i.text)}</label>`).join('')+mut(`Check off each one.${r.pts?` +${r.pts} when they're all done.`:''}`),acts);
+}
+function ritualPhotoRow(r,i,k,l){const p=((r.pics||{})[k]||{})[i.id],done=l.includes(i.id);
+return `<div class="ck"><span style="font-size:20px;width:22px;text-align:center">${done?'✅':'📷'}</span> ${esc(i.text)}</div>${p?`<img class="proof" src="photos/${esc(p)}" alt="">`:''}${isDom()?(done?'':mut(`Waiting for ${esc(SUB())}'s photo.`)):`<button class="pill ${done?'ghost':''}" style="width:100%;margin:2px 0 10px" onclick="ritualPhoto('${r.id}','${i.id}')">${done?'📷 Retake photo':'📷 Take photo &amp; send'}</button>`}`}
+function ritualPhoto(rid,iid){
+const inp=$('#cam');inp.value='';
+inp.onchange=async()=>{const f=inp.files[0];if(!f)return;toast('Sending photo…');
+try{const name=await uploadPhoto(f);const r=S.rituals.find(x=>x.id===rid),it=r&&r.items.find(x=>x.id===iid);if(!it)return;const k=tdy();
+r.pics=r.pics||{};r.pics[k]={...(r.pics[k]||{}),[iid]:name};
+S.photoLog.push({id:uid(),photo:name,title:`${r.name}: ${it.text}`,date:k,ts:Date.now(),status:'sent'});
+toast('Photo sent to '+DOM());
+if(!((r.log||{})[k]||[]).includes(iid))ritualCheck(rid,iid,true);else render();
+setTimeout(()=>ritualTap(rid),300);
+}catch(e){toast('Photo did not send, try again')}};
+inp.click();
+}
+function ritualCheck(rid,iid,on){
+  const r=S.rituals.find(x=>x.id===rid),k=tdy();r.log=r.log||{};r.awarded=r.awarded||{};
+  const l=new Set(r.log[k]||[]);on?l.add(iid):l.delete(iid);r.log[k]=[...l];
+  const done=ritualDone(r,k);
+  if(done&&r.awarded[k]==null){r.awarded[k]=r.pts||0;if(r.pts)S.ledger.push({id:uid(),ts:Date.now(),delta:r.pts,reason:`${r.name} ritual done`,by:S.role,kind:'ritual'});toast(`${r.name} done${r.pts?` · +${r.pts} ❤`:''}`)}
+  else if(!done&&r.awarded[k]!=null){const p=r.awarded[k];delete r.awarded[k];if(p)S.ledger.push({id:uid(),ts:Date.now(),delta:-p,reason:`${r.name} ritual undone`,by:S.role,kind:'ritual'})}
+  render();
+}
+function ritualForm(r){
+  const e=r||{name:'',emoji:'',items:[],pts:1,remind:'',on:true};
+  sheet(r?'Edit ritual':'New ritual',`<label class="f">Name</label><input id="r_n" value="${esc(e.name)}" placeholder="Morning">
+    <label class="f">Emoji</label><input id="r_e" value="${esc(e.emoji)}">
+    <label class="f">Checklist (one per line · start a line with 📷 if it needs a photo)</label><textarea id="r_i" style="min-height:120px">${esc(e.items.map(i=>(i.photo?'📷 ':'')+i.text).join('\n'))}</textarea>
+    <div class="two"><div><label class="f">Bonus when all done</label><input id="r_p" type="number" min="0" value="${e.pts}"></div><div><label class="f">Reminder time</label><input id="r_r" type="time" value="${esc(e.remind)}"></div></div>
+    <label class="ck"><input type="checkbox" id="r_on" ${e.on!==false?'checked':''}> Turned on</label>`,
+  [{label:'Save',fn:()=>{const name=$('#r_n').value.trim();if(!name){toast('Name needed');return false}
+    const lines=$('#r_i').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length){toast('Add at least one item');return false}
+    const old=r?r.items:[],items=lines.map(x=>{const ph=x.startsWith('📷'),t=x.replace(/^📷️?/,'').trim();const o=old.find(i=>i.text===t);return o?{...o,photo:ph}:{id:uid(),text:t,photo:ph}}).filter(i=>i.text);
+    const v={name,emoji:$('#r_e').value.trim(),items,pts:Math.max(0,+$('#r_p').value||0),remind:$('#r_r').value,on:$('#r_on').checked};
+    if(r)Object.assign(r,v);else S.rituals.push({id:uid(),created:tdy(),log:{},awarded:{},...v})}},
+   ...(r?[{label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this ritual?'))return false;S.rituals=S.rituals.filter(x=>x.id!==r.id)}}]:[]),
+   {label:'Cancel',cls:'ghost'}]);
+}
+
+/* ---- Streaks: a day counts when every habit + ritual due that day is done; paused days are skipped ---- */
+function dayDone(k){
+  if(S.pausedDays.includes(k))return null;
+  const dow=new Date(k+'T12:00').getDay();
+  const hs=S.habits.filter(h=>h.days.includes(dow)&&(!h.created||k>=h.created)&&!skipped(h,k));
+  const rs=ritualsOn().filter(r=>!r.created||k>=r.created);
+  if(!hs.length&&!rs.length)return null;
+  return hs.every(h=>(h.log[k]||0)>=h.target)&&rs.every(r=>ritualDone(r,k));
+}
+const earliest=()=>[...S.habits,...S.rituals].map(x=>x.created).filter(Boolean).sort()[0]||tdy();
+function streakAt(k){let n=0,d=new Date(k+'T12:00');const first=earliest();for(let i=0;i<800;i++){const kk=dk(d);if(kk<first)break;const r=dayDone(kk);if(r===false)break;if(r)n++;d=addD(d,-1)}return n}
+function curStreak(){const s=streakAt(dk(addD(new Date(),-1)));return dayDone(tdy())===true?s+1:s}
+function bestStreak(){let best=0,cur=0,d=new Date(earliest()+'T12:00');const t=tdy();for(let i=0;i<800;i++){const k=dk(d);if(k>t)break;const r=dayDone(k);if(r===true){cur++;best=Math.max(best,cur)}else if(r===false&&k<t)cur=0;d=addD(d,1)}return best}
+function vStreak(){
+  const C=S.streakCfg;if(!C||!C.enabled)return '';
+  const n=curStreak(),next=C.milestones.filter(m=>m.days>n).sort((a,b)=>a.days-b.days)[0],t=dayDone(tdy());
+  return `<div class="card streak" onclick="streakTap()"><div class="grow"><h3>🔥 ${n}-day streak</h3><p>${t===true?'Everything done today ✓':S.pausedDays.includes(tdy())?'Paused today, streak is safe':t===null?'Nothing due today':'Finish everything today to keep it going'}${next?` · ${next.days-n} more day${next.days-n==1?'':'s'} to +${next.pts}`:''}</p></div><div class="ct">${n}</div></div>`;
+}
+function streakTap(){
+  const C=S.streakCfg,n=curStreak();
+  sheet(`🔥 ${n}-day streak`,`<div class="stat"><span>Best streak</span><b>${bestStreak()}</b></div>${C.milestones.map(m=>`<div class="stat"><span>${n>=m.days?'✅':'🔒'} ${m.days} days in a row</span><b>+${m.pts}</b></div>`).join('')}`+mut('Every habit and ritual due that day has to be done. Missing a day starts it over. Paused days are skipped. Bonuses are added just after midnight.'),
+  [...(isDom()?[{label:'Settings',cls:'ghost',fn:()=>{setTimeout(streakSettings,220)}}]:[]),{label:'Close',cls:'ghost'}]);
+}
+function streakSettings(){
+  const C=S.streakCfg;
+  sheet('Streak & praise settings',`<label class="ck"><input type="checkbox" id="s_on" ${C.enabled?'checked':''}> Streaks turned on</label>
+    <label class="f">Streak bonuses (days = points, one per line)</label><textarea id="s_m">${esc(C.milestones.map(m=>`${m.days} = ${m.pts}`).join('\n'))}</textarea>
+    <label class="f">Praise button text</label><input id="s_pl" value="${esc(S.praiseLabel||'Good job')}" maxlength="24"><label class="f">Points per praise tap</label><input id="s_p" type="number" min="1" value="${S.praisePts||1}">`,
+  [{label:'Save',fn:()=>{const ms=$('#s_m').value.split('\n').map(l=>l.match(/(\d+)\D+(\d+)/)).filter(Boolean).map(m=>({days:+m[1],pts:+m[2]})).filter(m=>m.days>0);
+    C.enabled=$('#s_on').checked;C.milestones=ms;S.praisePts=Math.max(1,+$('#s_p').value||1);S.praiseLabel=$('#s_pl').value.trim()||'Good job'}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* ---- Pause ---- */
+function vPauseBanner(){
+  if(!S.pause)return '';
+  if(S.pause.safeword)return `<div class="card pausebar safe" onclick="pauseTap()"><div class="grow"><h3>🛑 Safeword</h3><p>Called by ${esc(S.people[S.pause.by].name)} at ${fmt(S.pause.start)}${S.pause.note?` · “${esc(S.pause.note)}”`:''}. Stop, check in, take care of each other. Everything is paused.</p></div>${S.pause.by===S.role?'<div class="ct" style="font-size:16px">Lift it</div>':''}</div>`;
+  return `<div class="card pausebar" onclick="pauseTap()"><div class="grow"><h3>⏸ Paused</h3><p>By ${esc(S.people[S.pause.by].name)} at ${fmt(S.pause.start)}${S.pause.note?` · “${esc(S.pause.note)}”`:''}. Timers are frozen and nothing is lost.</p></div><div class="ct" style="font-size:20px">Resume</div></div>`;
+}
+function vPauseCtl(){
+  if(S.pause)return '';
+  return `<div class="card pausebtn" onclick="pauseStart()"><div class="grow"><h3>⏸ Pause</h3><p>Freezes every timer and task, no penalty. ${esc(S.people[isDom()?'sub':'dom'].name)} is told right away.</p></div><div class="ct" style="font-size:20px">Pause</div></div>`;
+}
+function pauseStart(){
+  sheet('Pause everything',`<p>Every timer and task freezes right away. No points are lost while paused, and ${esc(S.people[isDom()?'sub':'dom'].name)} gets a notification.</p><label class="f">Note (optional)</label><input id="p_n" placeholder="Need a break">`,
+  [{label:'⏸ Pause now',cls:'danger',fn:()=>{if(S.pause)return;S.pause={start:Date.now(),by:S.role,note:$('#p_n').value.trim()};const t=tdy();if(!S.pausedDays.includes(t))S.pausedDays.push(t);toast('Paused')}},{label:'Cancel',cls:'ghost'}]);
+}
+function pauseTap(){
+  if(S.pause&&S.pause.safeword&&S.pause.by!==S.role)return sheet('🛑 Safeword',`<p>${esc(S.people[S.pause.by].name)} called the safeword${S.pause.note?`: “${esc(S.pause.note)}”`:''}. Only they can lift it. Reach out and check in.</p>`,[{label:'Close',cls:'ghost'}]);
+  sheet('Paused',`<p>Paused since ${fmt(S.pause.start)}${S.pause.note?`: “${esc(S.pause.note)}”`:''}.</p>`+mut('Resuming gives the paused time back to every timer.'),[{label:'▶ Resume',fn:resume},{label:'Stay paused',cls:'ghost'}]);
+}
+function resume(){
+  if(!S.pause)return;const dur=Date.now()-S.pause.start;
+  S.quick.forEach(q=>{if(!q.done&&!q.expired&&!q.late)q.ts+=dur});
+  S.picks.forEach(p=>{if(p.status==='picked'&&p.deadline)p.deadline+=dur});
+  S.plugs.forEach(p=>{if(p.status==='wearing'&&p.startAt)p.startAt+=dur});
+  S.showme.forEach(x=>{if(x.status==='open'&&x.deadline)x.deadline+=dur});
+  S.pauseLog.push({id:uid(),start:S.pause.start,end:Date.now(),by:S.pause.by,note:S.pause.note||''});
+  S.pause=null;toast('Resumed, timers given back');
+}
+
+/* ---- Check-in light ---- */
+const LIGHTS={green:['🟢','Green','Feeling good','#7FD3A0'],yellow:['🟡','Yellow','Go a little easy','#F3D27A'],red:['🔴','Red','Need a light day','#E8968C']};
+const todayCheck=()=>S.checkins.filter(c=>c.date===tdy()).slice(-1)[0];
+function vCheckin(){
+  const c=todayCheck(),sub=S.people.sub.name,bg=c?`background:${LIGHTS[c.color][3]}`:'';
+  if(isDom())return `<div class="card" style="${bg}" onclick="checkinTap()"><div class="grow"><h3>${c?`${LIGHTS[c.color][0]} ${esc(sub)} is ${LIGHTS[c.color][1]} today`:`${esc(sub)} hasn't checked in today`}</h3><p>${c?(c.note?`“${esc(c.note)}” · `:'')+fmt(c.ts):'You get a notification when they do.'}</p></div></div>`;
+  return `<div class="card" style="cursor:default;${bg}"><div class="grow"><h3>How are you feeling today?</h3><p>${c?`You said ${LIGHTS[c.color][1]}${c.note?`: “${esc(c.note)}”`:''}. Tap to change.`:`Tell ${esc(S.people.dom.name)} so they can adjust today's tasks.`}</p><div class="lights">${Object.entries(LIGHTS).map(([k,v])=>`<button onclick="checkinForm('${k}')" class="${c&&c.color===k?'on':''}" style="background:${v[3]}">${v[0]}<span>${v[1]}</span></button>`).join('')}</div></div></div>`;
+}
+function checkinForm(color){
+  const L=LIGHTS[color];
+  sheet(`${L[0]} ${L[1]}: ${L[2]}`,`<label class="f">Anything ${esc(S.people.dom.name)} should know? (optional)</label><input id="c_note">`,
+  [{label:'Send',fn:()=>{S.checkins.push({id:uid(),date:tdy(),color,note:$('#c_note').value.trim(),ts:Date.now()});toast('Sent to '+S.people.dom.name)}},{label:'Cancel',cls:'ghost'}]);
+}
+function checkinTap(){
+  const rows=S.checkins.slice().reverse().slice(0,14).map(c=>`<div class="stat"><span>${LIGHTS[c.color][0]} ${LIGHTS[c.color][1]}${c.note?` · ${esc(c.note)}`:''}</span><small style="color:var(--mut)">${fmt(c.ts)}</small></div>`).join('')||'<p style="color:var(--mut)">No check-ins yet.</p>';
+  sheet('Check-ins',rows,[{label:'Close',cls:'ghost'}]);
+}
+
+/* ---- Aftercare ---- */
+const openCare=()=>S.aftercare.filter(a=>a.status!=='done');
+function vCare(){
+  const o=openCare(),dom=S.people.dom.name,sub=S.people.sub.name;
+  let h=o.map(a=>`<div class="card care" onclick="careTap('${a.id}')"><div class="grow"><h3>🫂 ${isDom()?(a.status==='coming'?`On your way to ${esc(sub)}`:`${esc(sub)} needs you`):a.status==='coming'?`${esc(dom)} is on the way ❤`:`Asked ${esc(dom)} for you`}</h3><p>${a.note?`“${esc(a.note)}” · `:''}${fmt(a.ts)}</p></div><div class="ct" style="font-size:20px">${isDom()&&a.status==='asked'?'Go':a.status==='coming'?'❤':'⏳'}</div></div>`).join('');
+  if(!isDom()&&!o.length)h+=`<div class="card care" onclick="careAsk()"><div class="grow"><h3>🫂 I need cuddles</h3><p>Ask ${esc(dom)} for aftercare, cuddles or attention. They get a notification right away.</p></div><div class="ct" style="font-size:20px">Ask</div></div>`;
+  return h;
+}
+function careAsk(){
+  sheet('Ask for aftercare',`<label class="f">What do you need? (optional)</label><input id="a_n" placeholder="Cuddles and a blanket">`,
+  [{label:'Send 🫂',fn:()=>{S.aftercare.push({id:uid(),ts:Date.now(),note:$('#a_n').value.trim(),status:'asked'});toast('Sent to '+S.people.dom.name)}},{label:'Cancel',cls:'ghost'}]);
+}
+function careTap(id){
+  const a=S.aftercare.find(x=>x.id===id),acts=[];
+  if(isDom()&&a.status==='asked')acts.push({label:'On my way ❤',fn:()=>{a.status='coming';a.comingAt=Date.now()}});
+  acts.push({label:'All better ✓',cls:isDom()&&a.status==='asked'?'ghost':'',fn:()=>{a.status='done';a.doneAt=Date.now()}},{label:'Close',cls:'ghost'});
+  sheet('Aftercare',`<p>${a.note?`“${esc(a.note)}”<br>`:''}<small style="color:var(--mut)">Asked ${fmt(a.ts)}</small></p>`,acts);
+}
+
+/* ---- Praise ---- */
+function vPraise(){
+  if(!isDom())return '';const n=S.praisePts||1;
+  return `<div class="card praise"><div class="grow"><h3>${esc(S.praiseLabel||'Good job')} ❤</h3><p>Reward ${esc(S.people.sub.name)} on the spot. They get a notification.</p><div class="acts" style="margin-top:10px"><button class="pill" onclick="praise()">❤ +${n}</button><button class="pill ghost" onclick="praiseNote()">With a note</button></div></div></div>`;
+}
+function praise(note){const n=S.praisePts||1;S.ledger.push({id:uid(),ts:Date.now(),delta:n,reason:(S.praiseLabel||'Good job')+' ❤'+(note?' · '+note:''),by:'dom',kind:'praise'});render();toast(`${S.praiseLabel||'Good job'} ❤ +${n}`)}
+function praiseNote(){sheet((S.praiseLabel||'Good job')+' ❤',`<label class="f">What for?</label><input id="pr_n" placeholder="Perfect coffee this morning">`,[{label:`Send +${S.praisePts||1}`,fn:()=>{praise($('#pr_n').value.trim())}},{label:'Cancel',cls:'ghost'}])}
+
+/* ---- Rules accepted one by one ---- */
+function vRules(){
+  const R=S.rules,un=R.filter(r=>!r.ack).length;
+  return `<div class="card" onclick="rulesOpen()"><div class="grow"><h3>📜 Rules</h3><p>${R.length?`${R.length} rule${R.length==1?'':'s'}`:'No rules yet'}${un?` · ${un} waiting for ${isDom()?esc(S.people.sub.name)+' to accept':'you to accept'}`:R.length?' · all accepted':''}</p></div><div class="ct" style="font-size:20px">${un&&!isDom()?'Accept':'Open'}</div></div>`;
+}
+function rulesOpen(){
+  const R=S.rules;
+  const list=R.map((r,i)=>`<div class="li"><div class="grow"><b>${i+1}.</b> ${esc(r.text)}<br><small>${r.ack?`Accepted ${fmt(r.ack)}`:`<span style="color:#F3D27A">Not accepted yet</span>`}</small></div>${!isDom()&&!r.ack?`<button class="pill" style="padding:8px 14px" onclick="ruleAck('${r.id}')">I accept</button>`:''}${isDom()?`<button class="x" onclick="ruleEdit('${r.id}')">✎</button>`:''}</div>`).join('')||'<p style="color:var(--mut)">No rules yet.</p>';
+  const acts=[];
+  if(isDom())acts.push({label:'Add a rule',fn:()=>{setTimeout(()=>ruleForm(),220)}});
+  if(!isDom()&&R.some(r=>!r.ack))acts.push({label:'Accept all',fn:()=>{R.forEach(r=>{if(!r.ack)r.ack=Date.now()});toast('Accepted ❤')}});
+  acts.push({label:'Close',cls:'ghost'});
+  sheet('Rules',list+(isDom()?mut(`New or changed rules need ${esc(S.people.sub.name)} to accept them.`):''),acts);
+}
+function ruleAck(id){const r=S.rules.find(x=>x.id===id);if(r&&!r.ack){r.ack=Date.now();render();rulesOpen();toast('Accepted ❤')}}
+function ruleEdit(id){closeSheet();setTimeout(()=>ruleForm(S.rules.find(x=>x.id===id)),220)}
+function ruleForm(r){
+  sheet(r?'Edit rule':'New rule',`<label class="f">Rule</label><textarea id="ru_t" placeholder="Always ask before…">${esc(r?r.text:'')}</textarea>`,
+  [{label:'Save',fn:()=>{const t=$('#ru_t').value.trim();if(!t){toast('Rule needed');return false}
+    if(r){if(r.text!==t){r.text=t;r.ack=null;r.edited=Date.now()}}else S.rules.push({id:uid(),text:t,ts:Date.now(),ack:null});setTimeout(rulesOpen,220)}},
+   ...(r?[{label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this rule?'))return false;S.rules=S.rules.filter(x=>x.id!==r.id);setTimeout(rulesOpen,220)}}]:[]),
+   {label:'Cancel',cls:'ghost',fn:()=>{setTimeout(rulesOpen,220)}}]);
+}
+
+/* ---- Tease countdown ---- */
+const cdTxt=ms=>{if(ms<=0)return "It's time 😈";const tm=Math.ceil(ms/6e4),d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),m=tm%60;return (d?d+'d ':'')+(d||h?h+'h ':'')+m+'m'};
+const whenTxt=ts=>new Date(ts).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+function vTeases(){
+  const T=S.teases.filter(t=>Date.now()<t.at+864e5).sort((a,b)=>a.at-b.at);if(!T.length)return '';
+  return sec('Coming up')+T.map(t=>`<div class="card tease" onclick="teaseTap('${t.id}')"><div class="grow"><h3>😈 ${esc(t.label)}</h3><p>${whenTxt(t.at)}${isDom()&&t.secret?` · 🔒 ${esc(t.secret)}`:''}</p></div><div class="ct" style="font-size:22px">${cdTxt(t.at-Date.now())}</div></div>`).join('');
+}
+function teaseForm(t){
+  const v=t?new Date(t.at):new Date(Date.now()+864e5);if(!t)v.setMinutes(0,0,0);
+  const loc=new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  sheet(t?'Edit countdown':'Tease countdown',`<label class="f">What they see</label><input id="t_l" value="${esc(t?t.label:'')}" placeholder="Something is coming…">
+    <label class="f">When</label><input id="t_at" type="datetime-local" value="${loc}">
+    <label class="f">What it really is (only shows on your phone)</label><input id="t_s" value="${esc(t?t.secret:'')}" placeholder="Hotel night">`,
+  [{label:'Save',fn:()=>{const label=$('#t_l').value.trim()||'Something is coming…',at=new Date($('#t_at').value).getTime();if(!at){toast('Pick a date and time');return false}
+    const v={label,at,secret:$('#t_s').value.trim()};if(t){Object.assign(t,v);t.notified=false}else S.teases.push({id:uid(),ts:Date.now(),...v})}},
+   ...(t?[{label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this countdown?'))return false;S.teases=S.teases.filter(x=>x.id!==t.id)}}]:[]),{label:'Cancel',cls:'ghost'}]);
+}
+function teaseTap(id){
+  const t=S.teases.find(x=>x.id===id);if(isDom()){teaseForm(t);return}
+  sheet('😈 '+t.label,`<p class="bigcd">${cdTxt(t.at-Date.now())}</p><p style="text-align:center;color:var(--mut)">${whenTxt(t.at)}</p>`,[{label:'Close',cls:'ghost'}]);
+}
+
+/* ---- Weekly report card (Mon–Sun) ---- */
+const weekStart=off=>{const d=new Date();d.setHours(0,0,0,0);return addD(d,-((d.getDay()+6)%7)+off*7)};
+const isSpend=e=>e.kind==='redeem'||e.kind==='spin'||/^Redeemed/.test(e.reason||'');
+function weekData(off){
+  const st=weekStart(off),en=addD(st,7),t=tdy(),days=[...Array(7)].map((_,i)=>addD(st,i)),inWk=ts=>ts>=st.getTime()&&ts<en.getTime();
+  const L=S.ledger.filter(e=>inWk(e.ts));
+  const earned=L.filter(e=>e.delta>0).reduce((a,e)=>a+e.delta,0),lost=L.filter(e=>e.delta<0&&!isSpend(e)).reduce((a,e)=>a-e.delta,0),spent=L.filter(e=>e.delta<0&&isSpend(e)).reduce((a,e)=>a-e.delta,0);
+  let due=0,ok=0;const missed=[],rows={};
+  days.forEach(d=>{const k=dk(d);if(k>t)return;const paused=S.pausedDays.includes(k);
+    const tally=(key,label,done)=>{rows[key]=rows[key]||{label,due:0,ok:0};rows[key].due++;due++;if(done){rows[key].ok++;ok++}else if(k<t&&!paused)missed.push(`${DAYN[d.getDay()]}: ${label}`)};
+    S.habits.forEach(h=>{if(h.days.includes(d.getDay())&&(!h.created||k>=h.created)&&!skipped(h,k))tally(h.id,`${h.emoji} ${h.title}`,(h.log[k]||0)>=h.target)});
+    ritualsOn().forEach(r=>{if(!r.created||k>=r.created)tally(r.id,`${r.emoji} ${r.name} ritual`,ritualDone(r,k))});
+  });
+  S.quick.filter(q=>inWk(q.ts)&&(q.expired||q.late)).forEach(q=>missed.push(`Timed challenge ${q.expired?'missed':'late'}: ${q.title}`));
+  S.picks.filter(p=>p.status==='missed'&&days.some(d=>dk(d)===p.date)).forEach(()=>missed.push(`${S.dailyPick.title} missed`));
+  const pct=due?Math.round(ok/due*100):null,grade=pct==null?'–':pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+  return {st,en,key:dk(st),earned,lost,spent,pct,grade,missed,rows:Object.values(rows),pun:S.punishActive.filter(p=>inWk(p.assigned)).length};
+}
+function reportLine(){const w=weekData(0);return `This week so far: ${w.grade}${w.pct!=null?` (${w.pct}%)`:''} · +${w.earned} / −${w.lost}`}
+function showReport(off){
+  closeDrawer();const w=weekData(off),R=S.reports[w.key]||{},o={month:'short',day:'numeric'};
+  const html=`<p style="color:var(--mut);margin-top:-6px">${w.st.toLocaleDateString([],o)} – ${addD(w.en,-1).toLocaleDateString([],o)}</p>
+    <div class="grade"><b>${w.grade}</b><span>${w.pct!=null?w.pct+'% of habits and rituals done':'Nothing due yet'}</span></div>
+    <div class="stat"><span>Points earned</span><b style="color:var(--mint)">+${w.earned}</b></div>
+    <div class="stat"><span>Points lost</span><b style="color:var(--red)">−${w.lost}</b></div>
+    <div class="stat"><span>Points spent on rewards</span><b>${w.spent}</b></div>
+    <div class="stat"><span>Current streak</span><b>🔥 ${curStreak()}</b></div>
+    <div class="stat"><span>Punishments assigned</span><b>${w.pun}</b></div>
+    ${w.rows.length?`<h2 class="sec" style="font-size:16px">Done</h2>`+w.rows.map(r=>`<div class="stat"><span>${esc(r.label)}</span><b>${r.ok}/${r.due}</b></div>`).join(''):''}
+    <h2 class="sec" style="font-size:16px">Missed (${w.missed.length})</h2>${w.missed.length?w.missed.map(x=>`<div class="stat"><span>${esc(x)}</span></div>`).join(''):'<p style="color:var(--mut)">Nothing missed 🎉</p>'}
+    <h2 class="sec" style="font-size:16px">Note from ${esc(S.people.dom.name)}</h2>
+    ${isDom()?`<textarea id="rp_n" placeholder="How did this week go?">${esc(R.note||'')}</textarea>`:R.note?`<div class="li"><div class="grow">${esc(R.note)}</div></div>`:'<p style="color:var(--mut)">No note yet.</p>'}`;
+  const acts=[];
+  if(isDom())acts.push({label:'Save note',fn:()=>{S.reports[w.key]={note:$('#rp_n').value.trim(),ts:Date.now()};toast('Note saved');setTimeout(()=>showReport(off),220)}});
+  acts.push({label:'‹ Prev week',cls:'ghost',fn:()=>{setTimeout(()=>showReport(off-1),220)}});
+  if(off<0)acts.push({label:'Next week ›',cls:'ghost',fn:()=>{setTimeout(()=>showReport(off+1),220)}});
+  acts.push({label:'Close',cls:'ghost'});
+  sheet('Weekly report card',html,acts);
+}
+
+/* ---- Levels (lifetime points, spending never drops a level) ---- */
+const lifetime=()=>S.ledger.reduce((a,e)=>a+(e.delta>0?e.delta:(/^Undone:/.test(e.reason||'')||e.kind==='ritual')?e.delta:0),0);
+function levelOf(p){const L=S.levels.slice().sort((a,b)=>a.pts-b.pts);let i=0;L.forEach((l,j)=>{if(p>=l.pts)i=j});return {i,cur:L[i],next:L[i+1],L}}
+function vLevel(){
+  if(!S.levels.length)return '';const p=lifetime(),{cur,next}=levelOf(p);
+  const pct=next?Math.max(0,Math.min(100,Math.round((p-cur.pts)/(next.pts-cur.pts)*100))):100;
+  return `<div class="level" onclick="levelTap()"><div class="lvtop"><span>${esc(cur.emoji||'')} <b>${esc(cur.name)}</b></span><small>${p} lifetime${next?` · ${next.pts-p} to ${esc(next.name)}`:' · top level!'}</small></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+}
+function levelTap(){
+  const {i,L}=levelOf(lifetime());
+  sheet('Levels',L.map((l,j)=>`<div class="stat"><span>${j<=i?'✅':'🔒'} ${esc(l.emoji||'')} ${esc(l.name)}</span><b>${l.pts}</b></div>`).join('')+mut('Levels go by lifetime points earned, so spending points never takes a level away.'),
+  [...(isDom()?[{label:'Edit levels',fn:()=>{setTimeout(levelSettings,220)}}]:[]),{label:'Close',cls:'ghost'}]);
+}
+function levelSettings(){
+  sheet('Levels',`<label class="f">One per line: points | name | emoji</label><textarea id="lv_t" style="min-height:180px">${esc(S.levels.map(l=>`${l.pts} | ${l.name} | ${l.emoji||''}`).join('\n'))}</textarea>`,
+  [{label:'Save',fn:()=>{const L=$('#lv_t').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[1]&&!isNaN(+a[0])).map(a=>({pts:Math.max(0,+a[0]),name:a[1],emoji:a[2]||''}));if(!L.length){toast('Add at least one level');return false}if(!L.some(l=>l.pts===0))L.push({pts:0,name:'Beginner',emoji:'🌱'});S.levels=L}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* ---- Wishlist ---- */
+function vWishes(){
+  const W=S.wishes.filter(w=>w.status==='asked');
+  if(isDom())return W.length?sec(`${esc(S.people.sub.name)}'s wishlist`)+W.map(w=>`<div class="card pend" onclick="wishTap('${w.id}')"><div class="grow"><h3>💡 ${esc(w.title)}</h3><p>${w.desc?esc(w.desc)+' · ':''}Suggested ${fmt(w.ts)}</p></div><div class="ct" style="font-size:20px">Set cost</div></div>`).join('')+'':'';
+  return '';
+}
+function vWishSub(){
+  if(isDom())return '';
+  return S.wishes.filter(w=>w.status==='asked').map(w=>`<div class="card pend" style="cursor:default"><div class="grow"><h3>💡 ${esc(w.title)}</h3><p>Waiting for ${esc(S.people.dom.name)} to set a cost</p></div><div class="ct">⏳</div></div>`).join('')+
+    `<div class="card ghostcard" onclick="wishForm()"><div class="grow"><h3>💡 Suggest a reward</h3><p>${esc(S.people.dom.name)} sets how many points it costs.</p></div><div class="ct">+</div></div>`;
+}
+function wishForm(){
+  sheet('Suggest a reward',`<label class="f">What would you like?</label><input id="w_t" placeholder="Breakfast in bed"><label class="f">Details (optional)</label><textarea id="w_d"></textarea>`,
+  [{label:'Send',fn:()=>{const t=$('#w_t').value.trim();if(!t){toast('Say what you want');return false}S.wishes.push({id:uid(),title:t,desc:$('#w_d').value.trim(),ts:Date.now(),status:'asked'});toast('Sent to '+S.people.dom.name)}},{label:'Cancel',cls:'ghost'}]);
+}
+function wishTap(id){
+  const w=S.wishes.find(x=>x.id===id);
+  sheet('💡 '+w.title,`${w.desc?`<p>${esc(w.desc)}</p>`:''}<label class="f">Cost in points</label><input id="w_c" type="number" min="0" value="50">`,
+  [{label:'Add to rewards',fn:()=>{const c=Math.max(0,+$('#w_c').value||0);w.status='added';w.cost=c;S.rewards.push({id:uid(),title:w.title,desc:w.desc||'',cost:c,redeemed:0});toast('Added to rewards')}},
+   ...(on('goal')?[{label:'Make it the monthly goal',cls:'ghost',fn:()=>{w.status='added';w.cost=0;setTimeout(()=>goalForm(w.title),220)}}]:[]),{label:'Not this time',cls:'danger',fn:()=>{w.status='declined'}},{label:'Later',cls:'ghost'}]);
+}
+
+/* ---- Mystery box ---- */
+function vMystery(){
+  const M=S.mystery;if(!M||!M.enabled||(!M.prizes.length&&!isDom()))return '';
+  const last=S.spins.slice(-1)[0];
+  return `<div class="card mystery" onclick="mysteryTap()"><div class="grow"><h3>🎁 ${esc(M.title)}</h3><p>Spend ${M.cost} for a random surprise reward${last?` · last win: ${esc(last.prize)}`:''}</p></div><div class="ct" style="font-size:20px">${isDom()?'Prizes':'Spin'}</div></div>`;
+}
+function mysteryTap(){
+  const M=S.mystery,b=balance();
+  const hist=S.spins.slice().reverse().slice(0,10).map(s=>`<div class="stat"><span>${esc(s.prize)}</span><small style="color:var(--mut)">${fmt(s.ts)}</small></div>`).join('');
+  if(isDom()){sheet(M.title,`<p>In the box (${esc(S.people.sub.name)} doesn't see this list):</p>${M.prizes.map(p=>`<div class="li"><div class="grow">${esc(p)}</div></div>`).join('')||'<p style="color:var(--mut)">No prizes yet.</p>'}${hist?`<h2 class="sec" style="font-size:16px">Won</h2>${hist}`:''}`,[{label:'Edit box',fn:()=>{setTimeout(mysterySettings,220)}},{label:'Close',cls:'ghost'}]);return}
+  const short=M.cost-b;
+  sheet('🎁 '+M.title,`<div id="mx" class="mx">?</div><p style="text-align:center">Costs <b>${M.cost}</b> · Balance <b>${b}</b>${short>0&&!S.allowNegative?`<br><small style="color:var(--mut)">${short} more points needed</small>`:''}</p>${hist?`<h2 class="sec" style="font-size:16px">Your wins</h2>${hist}`:''}`,
+  [{label:`Spin (−${M.cost})`,fn:()=>{spin();return false}},{label:'Close',cls:'ghost'}]);
+}
+let spinning=false;
+function spin(){
+  const M=S.mystery;if(spinning||!M.prizes.length)return;
+  if(M.cost>balance()&&!S.allowNegative){toast(`Need ${M.cost-balance()} more`);return}
+  spinning=true;const prize=M.prizes[Math.floor(Math.random()*M.prizes.length)];
+  S.ledger.push({id:uid(),ts:Date.now(),delta:-M.cost,reason:`${M.title}: ${prize}`,by:S.role,kind:'spin'});
+  S.spins.push({id:uid(),prize,ts:Date.now()});save();
+  const btn=document.querySelector('#sh .acts button');if(btn)btn.disabled=true;
+  const el=$('#mx');let i=0;const names=[...new Set(M.prizes)];
+  const t=setInterval(()=>{if(el)el.textContent=names[i++%names.length];if(i>18){clearInterval(t);if(el){el.textContent='🎉 '+prize;el.classList.add('won')}spinning=false;render()}},90);
+}
+function mysterySettings(){
+  const M=S.mystery;
+  sheet('Mystery box settings',`<label class="ck"><input type="checkbox" id="m_on" ${M.enabled?'checked':''}> Turned on</label><label class="f">Name</label><input id="m_t" value="${esc(M.title)}">
+    <label class="f">Cost per spin</label><input id="m_c" type="number" min="0" value="${M.cost}">
+    <label class="f">Prizes, one per line (list one twice to make it more likely)</label><textarea id="m_p" style="min-height:160px">${esc(M.prizes.join('\n'))}</textarea>`,
+  [{label:'Save',fn:()=>{Object.assign(M,{enabled:$('#m_on').checked,title:$('#m_t').value.trim()||'Mystery Box',cost:Math.max(0,+$('#m_c').value||0),prizes:$('#m_p').value.split('\n').map(x=>x.trim()).filter(Boolean)})}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* ---- Deductions log + earn it back ---- */
+function isDeduct(e){return e.delta<0&&(e.by==='system'||(e.by==='dom'&&!isSpend(e)&&e.kind!=='ritual'&&!/^Undone/.test(e.reason||'')))}
+function vEarn(){
+  const E=S.earnbacks.filter(e=>e.status==='open'||e.status==='sent');if(!E.length)return '';
+  return sec('Earn it back')+E.map(e=>`<div class="card earn" onclick="earnTap('${e.id}')"><div class="grow"><h3>${esc(e.task)}</h3><p>Lost for: ${esc(e.reason)} · +${e.pts} back when done</p></div><div class="ct" style="font-size:20px">${e.status==='sent'?(isDom()?'Review':'⏳'):(isDom()?'⏳':'Do it')}</div></div>`).join('');
+}
+function earnTap(id){
+  const e=S.earnbacks.find(x=>x.id===id),dom=S.people.dom.name,acts=[];
+  if(!isDom()&&e.status==='open')acts.push({label:'Done, send to '+dom,fn:()=>{e.status='sent';e.sentAt=Date.now();e.note=$('#e_n').value.trim();toast('Sent to '+dom)}});
+  if(isDom()&&e.status==='sent')acts.push({label:`Approve +${e.pts}`,fn:()=>{e.status='done';e.doneAt=Date.now();S.ledger.push({id:uid(),ts:Date.now(),delta:e.pts,reason:`Earned back: ${e.reason}`,by:'dom',kind:'approve'});toast(`+${e.pts} earned back`)}},{label:'Not yet',cls:'danger',fn:()=>{e.status='open';e.note=''}});
+  if(isDom())acts.push({label:'Remove',cls:'ghost',fn:()=>{if(!sure('Remove this earn-back?'))return false;e.status='cancelled'}});
+  acts.push({label:'Close',cls:'ghost'});
+  sheet('Earn it back',`<p><b>${esc(e.task)}</b></p><p>Lost for: ${esc(e.reason)}<br>Gets back: <b>+${e.pts}</b></p>${e.note?`<p>Their note: “${esc(e.note)}”</p>`:''}${!isDom()&&e.status==='open'?`<label class="f">Note for ${esc(dom)} (optional)</label><input id="e_n">`:''}`,acts);
+}
+function vDeducts(){
+  const D=S.ledger.filter(isDeduct).slice(-10).reverse();if(!D.length)return '';
+  return sec('Points taken')+D.map(e=>{const eb=S.earnbacks.find(x=>x.ledgerId===e.id&&x.status!=='cancelled');
+    return `<div class="li" ${isDom()&&!eb?`onclick="earnForm('${e.id}')" style="cursor:pointer"`:''}><div class="grow">${esc(e.reason)}<br><small>${fmt(e.ts)}${eb?` · ${eb.status==='done'?'earned back ✓':'can be earned back'}`:isDom()?' · tap to let them earn it back':''}</small></div><b style="color:var(--red)">${e.delta}</b></div>`}).join('');
+}
+function earnForm(lid){
+  const e=S.ledger.find(x=>x.id===lid);
+  sheet('Let them earn it back',`<p>${esc(e.reason)} (${e.delta})</p><label class="f">How they earn it back</label><input id="eb_t" placeholder="Write 20 lines"><label class="f">Points back</label><input id="eb_p" type="number" min="1" value="${-e.delta}">`,
+  [{label:'Save',fn:()=>{const t=$('#eb_t').value.trim();if(!t){toast('Task needed');return false}S.earnbacks.push({id:uid(),ledgerId:lid,reason:e.reason,task:t,pts:Math.max(1,+$('#eb_p').value||-e.delta),status:'open',ts:Date.now()})}},{label:'Cancel',cls:'ghost'}]);
+}
+
+/* ===================== v0.5: new layout, Build our app, App Ideas, new features ===================== */
+const CANCEL={label:'Cancel',cls:'ghost'},CLOSE={label:'Close',cls:'ghost'};
+const DOM=()=>S.people.dom.name,SUB=()=>S.people.sub.name,ME=()=>S.people[S.role].name,THEM=()=>S.people[isDom()?'sub':'dom'].name;
+const card=(cls,onclick,title,body,ct='')=>`<div class="card ${cls}" ${onclick?`onclick="${onclick}"`:'style="cursor:default"'}><div class="grow"><h3>${title}</h3>${body?`<p>${body}</p>`:''}</div>${ct!==''?`<div class="ct sm">${ct}</div>`:''}</div>`;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const dayIdx=()=>Math.floor(new Date(tdy()+'T12:00').getTime()/864e5);
+const dtLocal=ts=>{const v=new Date(ts);return new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+
+/* ---------- feature catalog: [group, key, name, description, on by default] ---------- */
+const CAT=[
+ ['Daily','rituals','Rituals','Morning and night checklists with a bonus when all are done',1],
+ ['Daily','streaks','Streaks','Days in a row with everything done, bonus points at milestones',1],
+ ['Daily','timed','Timed challenges','Tasks with a countdown, half points if {U} finishes late',1],
+ ['Daily','hidden','Hidden tasks','Timed challenges that stay secret until a date and time {D} picks',0],
+ ['Daily','mantra','Daily mantra','A rotating affirmation {U} types out each day',0],
+ ['Daily','journal','Journal','A daily entry with a prompt; {D} can read and comment',0],
+ ['Bonus','dailyPick','Daily pick','{U} asks 1, 2 or 3, {D} picks, {U} shows it off',1],
+ ['Bonus','bonusPics','Bonus pics','{U} sends pics, {D} rates them for points',1],
+ ['Bonus','plug','Toy bonus','Blind pick or {U}\'s pick, timer, points by size',1],
+ ['Bonus','showMe','"Show me" requests','Surprise photo requests with a short deadline, now or at a random time',0],
+ ['Rewards','levels','Levels','Titles unlocked by lifetime points',1],
+ ['Rewards','mystery','Mystery Box','{U} spends points for a random surprise',1],
+ ['Rewards','wishlist','Wishlist','{U} suggests rewards, {D} sets the cost',1],
+ ['Rewards','praise','Praise button','One tap gives {U} points and a notification',1],
+ ['Rewards','goal','Monthly goal','Hit a points target this month to unlock a bigger reward',0],
+ ['Rewards','rewardJar','Reward jar','{D} draws a random reward to gift {U} for free',0],
+ ['Discipline','punishments','Punishments','Library of punishments {D} assigns',1],
+ ['Discipline','earnback','Earn it back','Lost points can be earned back with a task',1],
+ ['Discipline','restrictions','Restrictions','Timed rules with a countdown, like "no sweets until Friday"',0],
+ ['Discipline','punishJar','Punishment jar','Draw a random punishment from the library',0],
+ ['Discipline','forgive','Forgive a miss','{D} marks a missed habit done, giving back points and the streak',0],
+ ['Asking','permissions','Permission requests','{U} asks, {D} says yes or no, kept in a log',0],
+ ['Asking','proposals','Proposals','{U} suggests tasks, rituals, rewards or punishments',0],
+ ['Asking','extensions','More time & skips','Ask for more time on a challenge, or to skip a habit for a day',0],
+ ['Connection','checkin','Check-in light','Green, yellow or red for how {U} feels today',1],
+ ['Connection','aftercare','Aftercare','{U} asks for cuddles, {D} is notified right away',1],
+ ['Connection','teases','Tease countdowns','A countdown to something {D} planned',1],
+ ['Connection','letters','Letters','A note pinned to the top of the other\'s home screen until read',0],
+ ['Connection','mood','Mood trend','{U}\'s check-ins over the last 30 days',0],
+ ['Agreements','rules','Rules','Rules {U} accepts one by one',1],
+ ['Agreements','contract','Contract','A written agreement you both sign, with a review date',0],
+ ['Agreements','kinks','Kink match','Answer privately; only things you both want show up',0],
+ ['Agreements','scenes','Scene log','Plan scenes and both rate them afterward',0],
+ ['Agreements','notes','Notes lists','Fantasies, kinks, limits and your own lists',1],
+ ['Agreements','report','Weekly report card','Grade, points, misses and a note from {D}',1],
+ ['Tools','ideasBank','Task ideas','Ready-made tasks, rituals, rewards and punishments to add with one tap',0],
+];
+const CATK=new Map(CAT.map(c=>[c[1],c]));
+function fill(x){return String(x).replace(/\{D\}/g,S.people.dom.name).replace(/\{U\}/g,S.people.sub.name)}
+function on(k){if(!CATK.has(k))return true;const f=S.features&&S.features[k];return !!(f&&f.dom===true&&f.sub===true)}
+const catName=k=>k==='dailyPick'?S.dailyPick.title:k==='bonusPics'?S.bonusCfg.title:k==='plug'?S.plugCfg.title:CATK.get(k)[2];
+function votesForMe(){return CAT.filter(c=>{const f=S.features[c[1]]||{};return f[S.role]==null&&f[isDom()?'sub':'dom']===true}).map(c=>c[1])}
+function vote(k,v){S.features[k]=S.features[k]||{dom:null,sub:null};S.features[k][S.role]=v;save();buildOpen(true);render();
+  toast(v?(on(k)?`${catName(k)} is on ✓`:`Yes · waiting for ${THEM()}`):`${catName(k)} is off`)}
+let buildScroll=0;
+function buildOpen(keep){
+  const sh=$('#sh');if(keep)buildScroll=sh.scrollTop;
+  const other=isDom()?'sub':'dom';let g='';
+  const rows=CAT.map(c=>{const k=c[1],f=S.features[k]||{},me=f[S.role],them=f[other],st=on(k)?'<span class="chip ok">On</span>':me===true&&them==null?`<span class="chip wait">Waiting for ${esc(THEM())}</span>`:them===true&&me==null?`<span class="chip wait">${esc(THEM())} said Yes</span>`:(me===false||them===false)?'<span class="chip off">Off</span>':'<span class="chip">Not voted</span>';
+    const head=c[0]!==g?`<h2 class="sec">${c[0]}</h2>`:'';g=c[0];
+    return head+`<div class="feat"><div class="grow"><b>${esc(catName(k))}</b> ${st}<br><small>${esc(fill(c[3]))}</small><br><small>${esc(DOM())}: ${f.dom===true?'Yes':f.dom===false?'No':'–'} · ${esc(SUB())}: ${f.sub===true?'Yes':f.sub===false?'No':'–'}</small></div><div class="yn"><button class="${me===true?'y on':'y'}" onclick="vote('${k}',true)">Yes</button><button class="${me===false?'n on':'n'}" onclick="vote('${k}',false)">No</button></div></div>`}).join('');
+  sheet('Build our app',mut(`A feature turns on when you both say Yes. Either No turns it off. You can change your vote anytime. Pause, chat, habits, rewards and App Ideas are always on.`)+rows,[CLOSE]);
+  if(keep)sh.scrollTop=buildScroll;
+}
+
+/* ---------- App Ideas board ---------- */
+const IST={new:['New','💡'],ready:['Ready for Claude','🛠'],built:['Built','✅']};
+function ideasOpen(){
+  const order=['ready','new','built'];
+  const list=order.map(s=>{const I=S.ideas.filter(i=>i.status===s);if(!I.length)return '';
+    return `<h2 class="sec">${IST[s][1]} ${IST[s][0]} (${I.length})</h2>`+I.slice().reverse().map(i=>`<div class="li"><div class="grow">${esc(i.text)}<br><small>${esc(S.people[i.by]?.name||'')} · ${fmt(i.ts)}</small></div><select onchange="ideaSet('${i.id}',this.value)" style="width:auto;padding:6px 8px;font-size:13px">${order.map(o=>`<option value="${o}" ${o===s?'selected':''}>${IST[o][0]}</option>`).join('')}<option value="del">Delete</option></select></div>`).join('')}).join('')||'<p style="color:var(--mut)">No ideas yet. Add the first one below.</p>';
+  sheet('App Ideas',mut('Jot down anything you want in the app. When an idea is ready, set it to "Ready for Claude" and tell Claude "check our app ideas."')+`<div class="addrow"><input id="i_t" placeholder="Idea for the app…" onkeydown="if(event.key==='Enter')ideaAdd()"><button class="pill" onclick="ideaAdd()">Add</button></div>`+list,[CLOSE]);
+}
+function ideaAdd(){const t=$('#i_t').value.trim();if(!t)return;S.ideas.push({id:uid(),by:S.role,text:t,ts:Date.now(),status:'new'});save();ideasOpen();render();toast('Idea added')}
+function ideaSet(id,v){if(v==='del'){S.ideas=S.ideas.filter(i=>i.id!==id)}else{const i=S.ideas.find(x=>x.id===id);if(i)i.status=v}save();ideasOpen();render()}
+
+/* ---------- Permission requests ---------- */
+function permAsk(){sheet('Ask permission',`<label class="f">What would you like to do?</label><input id="pm_t" placeholder="Can I have dessert tonight?">`,[{label:'Ask '+DOM(),fn:()=>{const t=$('#pm_t').value.trim();if(!t){toast('Type your request');return false}S.perms.push({id:uid(),text:t,ts:Date.now(),status:'asked'});toast('Asked '+DOM())}},CANCEL])}
+function permTap(id){
+  const p=S.perms.find(x=>x.id===id);
+  if(isDom()&&p.status==='asked'){sheet('Permission?',`<p style="font-size:18px">“${esc(p.text)}”</p><p style="color:var(--mut)">Asked ${fmt(p.ts)}</p><label class="f">Reply (optional)</label><input id="pm_r">`,[{label:'Yes ✓',fn:()=>{p.status='yes';p.reply=$('#pm_r').value.trim();p.at=Date.now()}},{label:'No',cls:'danger',fn:()=>{p.status='no';p.reply=$('#pm_r').value.trim();p.at=Date.now()}},{label:'Later',cls:'ghost'}]);return}
+  if(!isDom())p.seen=true;
+  sheet(p.status==='asked'?'Waiting for '+DOM():p.status==='yes'?'Yes ✓':'No',`<p style="font-size:18px">“${esc(p.text)}”</p>${p.reply?`<p>${esc(DOM())}: ${esc(p.reply)}</p>`:''}<p style="color:var(--mut)">Asked ${fmt(p.ts)}${p.at?' · answered '+fmt(p.at):''}</p>`,[{label:'Close',cls:'ghost'}]);
+}
+function permLog(){sheet('Permission log',S.perms.slice().reverse().slice(0,40).map(p=>`<div class="stat"><span>${esc(p.text)}${p.reply?`<br><small style="color:var(--mut)">${esc(p.reply)}</small>`:''}</span><b style="color:${p.status==='yes'?'var(--mint)':p.status==='no'?'var(--red)':'var(--mut)'}">${p.status==='asked'?'⏳':p.status==='yes'?'Yes':'No'}</b></div>`).join('')||'<p style="color:var(--mut)">Nothing asked yet.</p>',[...(isDom()?[]:[{label:'Ask permission',fn:()=>{setTimeout(permAsk,220)}}]),CLOSE])}
+
+/* ---------- Proposals ---------- */
+const PTYPE={task:'Task (daily habit)',ritual:'Ritual',reward:'Reward',punishment:'Punishment'};
+function propForm(){sheet('Propose something',`<label class="f">Type</label><select id="pr_y">${Object.entries(PTYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><label class="f">Title</label><input id="pr_t"><label class="f">Details (optional)</label><textarea id="pr_d"></textarea><label class="f">Points (worth, or cost for a reward)</label><input id="pr_p" type="number" min="0" value="1">`,
+  [{label:'Send to '+DOM(),fn:()=>{const t=$('#pr_t').value.trim();if(!t){toast('Title needed');return false}S.proposals.push({id:uid(),type:$('#pr_y').value,title:t,desc:$('#pr_d').value.trim(),pts:Math.max(0,+$('#pr_p').value||0),ts:Date.now(),status:'asked'});toast('Sent to '+DOM())}},CANCEL])}
+function propCreate(p){const t=tdy();
+  if(p.type==='task')S.habits.push({id:uid(),created:t,log:{},awarded:{},title:p.title,emoji:'',desc:p.desc,target:1,points:p.pts,days:[0,1,2,3,4,5,6],needsPhoto:false,needsApproval:false,bonusBy:'',bonusPts:0,missPenalty:0,remind:''});
+  if(p.type==='ritual')S.rituals.push({id:uid(),created:t,log:{},awarded:{},name:p.title,emoji:'',items:[{id:uid(),text:p.desc||p.title}],pts:p.pts,remind:'',on:true});
+  if(p.type==='reward')S.rewards.push({id:uid(),title:p.title,desc:p.desc,cost:p.pts,redeemed:0});
+  if(p.type==='punishment')S.punishLib.push({id:uid(),title:p.title,emoji:'',desc:p.desc});
+}
+function propTap(id){const p=S.proposals.find(x=>x.id===id);
+  const body=`<p><b>${esc(PTYPE[p.type])}</b>: ${esc(p.title)}</p>${p.desc?`<p>${esc(p.desc)}</p>`:''}<p>${p.type==='reward'?'Cost':'Points'}: ${p.pts}</p>`;
+  if(isDom()&&p.status==='asked'){sheet('Proposal from '+SUB(),body,[{label:'Approve & add',fn:()=>{p.status='yes';propCreate(p);toast('Added')}},{label:'Decline',cls:'danger',fn:()=>{p.status='no'}},{label:'Later',cls:'ghost'}]);return}
+  if(!isDom())p.seen=true;sheet(p.status==='asked'?'Waiting for '+DOM():p.status==='yes'?'Approved ✓':'Declined',body,[CLOSE]);
+}
+
+/* ---------- More time & skips ---------- */
+function extAsk(qid){sheet('Ask for more time',`<p>How much more time do you need?</p>`,[15,30,60].map(m=>({label:`+${m} min`,fn:()=>{const q=S.quick.find(x=>x.id===qid);q.ext={mins:m,status:'asked',ts:Date.now()};toast('Asked '+DOM())}})).concat([CANCEL]))}
+function extTap(qid){const q=S.quick.find(x=>x.id===qid);
+  sheet('More time?',`<p>${esc(SUB())} asks for <b>+${q.ext.mins} minutes</b> on “${esc(q.title)}”.</p>`,[{label:'Yes',fn:()=>{const m=q.ext.mins,dl=q.ts+q.mins*60e3;if(q.late||dl<tnow()){q.late=false;q.ts=Date.now()+m*60e3-q.mins*60e3}else q.mins+=m;q.ext.status='yes'}},{label:'No',cls:'danger',fn:()=>{q.ext.status='no'}},{label:'Later',cls:'ghost'}])}
+function skipAsk(hid){const h=S.habits.find(x=>x.id===hid);h.skip=h.skip||{};h.skip[tdy()]='asked';render();toast('Asked '+DOM())}
+function skipTap(hid,k){const h=S.habits.find(x=>x.id===hid);
+  sheet('Skip today?',`<p>${esc(SUB())} asks to skip “${esc(h.title)}” on ${k===tdy()?'today':k}. It won't count as missed and the streak stays safe.</p>`,[{label:'Yes, skip it',fn:()=>{h.skip[k]='yes'}},{label:'No',cls:'danger',fn:()=>{h.skip[k]='no'}},{label:'Later',cls:'ghost'}])}
+const skipped=(h,k)=>!!(h.skip&&h.skip[k]==='yes');
+
+/* ---------- Forgive a miss ---------- */
+function forgiveOpen(hid){const h=S.habits.find(x=>x.id===hid),t=tdy(),days=[];
+  for(let i=1;i<=14;i++){const d=addD(new Date(),-i),k=dk(d);if(!h.days.includes(d.getDay())||(h.created&&k<h.created)||skipped(h,k))continue;if((h.log[k]||0)<h.target)days.push(k)}
+  sheet('Forgive a miss',days.length?`<p>Pick a missed day of “${esc(h.title)}”. It gets marked done, they get the points${h.missPenalty?' and the penalty back':''}, and the streak is fixed.</p>`+days.map(k=>`<button class="pill ghost" style="margin:4px" onclick="forgive('${hid}','${k}')">${new Date(k+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}</button>`).join(''):'<p>No missed days in the last 2 weeks.</p>',[CLOSE]);
+}
+function forgive(hid,k){const h=S.habits.find(x=>x.id===hid);h.log[k]=h.target;h.forgiven=h.forgiven||{};h.forgiven[k]=true;
+  let pts=h.points||0;if(h.penalized&&h.penalized[k])pts+=h.missPenalty||0;h.awarded[k]=h.points;
+  if(pts)S.ledger.push({id:uid(),ts:Date.now(),delta:pts,reason:`Forgiven: ${h.title} (${k})`,by:'dom',kind:'approve'});closeSheet();render();toast('Forgiven ❤')}
+
+/* ---------- "Show me" ---------- */
+function showForm(){sheet('"Show me" request',`<label class="f">What should they show you?</label><input id="sm_t" placeholder="Show me what you're wearing">
+  <div class="two"><div><label class="f">Minutes to send it</label><input id="sm_m" type="number" min="1" value="10"></div><div><label class="f">Points if on time</label><input id="sm_p" type="number" min="0" value="2"></div></div>
+  <div class="two"><div><label class="f">Points lost if missed</label><input id="sm_x" type="number" min="0" value="0"></div><div><label class="f">Send it</label><select id="sm_w"><option value="0">Right now</option><option value="2">Random, next 2 hours</option><option value="6">Random, next 6 hours</option><option value="12">Random, next 12 hours</option></select></div></div>`,
+  [{label:'Send',fn:()=>{const t=$('#sm_t').value.trim()||'Show me';const w=+$('#sm_w').value,m=Math.max(1,+$('#sm_m').value||10);
+    const it={id:uid(),text:t,mins:m,pts:Math.max(0,+$('#sm_p').value||0),penalty:Math.max(0,+$('#sm_x').value||0),created:Date.now()};
+    if(w){it.status='scheduled';it.revealAt=Date.now()+Math.random()*w*3600e3;toast('They\'ll get it sometime in the next '+w+' hours')}else{it.status='open';it.ts=Date.now();it.deadline=Date.now()+m*60e3;toast('Sent')}
+    S.showme.push(it)}},CANCEL])}
+function showTap(id){const s=S.showme.find(x=>x.id===id);
+  if(!isDom()&&s.status==='open'){sheet('📸 '+s.text,`<p><b>${leftTxt(s.deadline-tnow())}</b>${s.pts?` · +${s.pts} if on time`:''}${s.penalty?` · −${s.penalty} if missed`:''}</p><input id="sm_f" type="file" accept="image/*" capture="environment">`,[{label:'Send pic',fn:()=>{showSend(id);}},CLOSE]);return}
+  if(isDom()&&s.status==='sent'){sheet('📸 '+s.text,`<img class="proof" src="photos/${esc(s.photo)}" alt=""><p style="color:var(--mut)">Sent ${fmt(s.sentAt)}</p>`,[{label:`Approve${s.pts?' +'+s.pts:''}`,fn:()=>{s.status='approved';if(s.pts)S.ledger.push({id:uid(),ts:Date.now(),delta:s.pts,reason:'Show me: '+s.text,by:'dom',kind:'approve'});S.photoLog.push({id:uid(),photo:s.photo,title:'Show me: '+s.text,date:tdy(),ts:s.sentAt,status:'approved'})}},{label:'Send back',cls:'danger',fn:()=>{s.status=tnow()<s.deadline?'open':'missed';s.photo=null}},{label:'Later',cls:'ghost'}]);return}
+  sheet('📸 '+s.text,`${s.photo?`<img class="proof" src="photos/${esc(s.photo)}" alt="">`:''}<p>${({scheduled:`Hidden · arrives by ${whenTxt(s.revealAt)}`,open:leftTxt(s.deadline-tnow()),sent:'Waiting for '+DOM(),approved:'Approved ✓',missed:'Missed'})[s.status]}</p>`,[...(isDom()&&s.status==='scheduled'?[{label:'Cancel it',cls:'danger',fn:()=>{S.showme=S.showme.filter(x=>x.id!==id)}}]:[]),CLOSE]);
+}
+async function showSend(id){const s=S.showme.find(x=>x.id===id),f=$('#sm_f').files[0];if(!f){toast('Take a pic first');setTimeout(()=>showTap(id),300);return}
+  toast('Sending…');try{s.photo=await uploadPhoto(f);s.sentAt=Date.now();s.status='sent';render();toast('Sent to '+DOM())}catch(e){toast('Pic did not send, try again')}}
+
+/* ---------- Restrictions ---------- */
+const activeRes=()=>S.restrictions.filter(r=>!r.ended&&(!r.until||r.until>Date.now()));
+function vRestrictions(){const R=activeRes();if(!R.length)return '';
+  return sec('Restrictions')+R.map(r=>card('res',`resTap('${r.id}')`,'🚫 '+esc(r.text),r.until?`Until ${whenTxt(r.until)}`:`Until ${esc(DOM())} lifts it`,r.until?cdTxt(r.until-Date.now()):'∞')).join('')}
+function resForm(){sheet('New restriction',`<label class="f">Restriction</label><input id="rs_t" placeholder="No sweets"><label class="f">Until (leave empty for "until I lift it")</label><input id="rs_u" type="datetime-local" value="${dtLocal(Date.now()+3*864e5)}">`,[{label:'Set it',fn:()=>{const t=$('#rs_t').value.trim();if(!t){toast('Type the restriction');return false}const u=$('#rs_u').value?new Date($('#rs_u').value).getTime():null;S.restrictions.push({id:uid(),text:t,ts:Date.now(),until:u,ended:false})}},CANCEL])}
+function resTap(id){const r=S.restrictions.find(x=>x.id===id);sheet('🚫 '+r.text,`<p>${r.until?`Ends ${whenTxt(r.until)} (${cdTxt(r.until-Date.now())})`:`Until ${esc(DOM())} lifts it`}</p><p style="color:var(--mut)">Set ${fmt(r.ts)}</p>`,[...(isDom()?[{label:'Lift it now',fn:()=>{r.ended=true;r.endedAt=Date.now()}}]:[]),CLOSE])}
+
+/* ---------- Jars ---------- */
+function jarSpin(title,items,done){if(!items.length){toast('Nothing in the jar yet');return}
+  const win=pick(items);sheet(title,`<div id="mx" class="mx">?</div>`,[CLOSE]);const el=$('#mx');let i=0;
+  const t=setInterval(()=>{el.textContent=items[i++%items.length].title;if(i>16){clearInterval(t);el.textContent=win.title;el.classList.add('won');done(win)}},90)}
+function punishJar(){jarSpin('🫙 Punishment jar',S.punishLib,w=>{const a=document.createElement('div');a.className='acts';a.innerHTML=`<button class="pill">Assign it</button><button class="pill ghost">Draw again</button>`;$('#sh').appendChild(a);
+  a.children[0].onclick=()=>{S.punishActive.push({id:uid(),libId:w.id,title:w.title,emoji:w.emoji,note:'From the jar',assigned:Date.now(),done:false});closeSheet();render();toast('Assigned')};a.children[1].onclick=()=>punishJar()})}
+function rewardJar(){jarSpin('🫙 Reward jar',S.rewards,w=>{const a=document.createElement('div');a.className='acts';a.innerHTML=`<button class="pill">Gift it free</button><button class="pill ghost">Draw again</button>`;$('#sh').appendChild(a);
+  a.children[0].onclick=()=>{S.gifts.push({id:uid(),title:w.title,ts:Date.now(),used:false});closeSheet();render();toast('Gifted 🎁')};a.children[1].onclick=()=>rewardJar()})}
+function vGifts(){const G=S.gifts.filter(g=>!g.used);if(!G.length)return '';return sec('Gifts to use')+G.map(g=>card('gift',`giftTap('${g.id}')`,'🎁 '+esc(g.title),`From ${esc(DOM())} · ${fmt(g.ts)}`,isDom()?'⏳':'Use')).join('')}
+function giftTap(id){const g=S.gifts.find(x=>x.id===id);sheet('🎁 '+g.title,`<p>A free gift from ${esc(DOM())}.</p>`,[...(!isDom()?[{label:'Use it now',fn:()=>{g.used=true;g.usedAt=Date.now();toast('Enjoy ❤')}}]:[{label:'Take it back',cls:'danger',fn:()=>{S.gifts=S.gifts.filter(x=>x.id!==id)}}]),CLOSE])}
+
+/* ---------- Monthly goal ---------- */
+const monthKey=()=>tdy().slice(0,7);
+const monthPts=()=>{const d=new Date();const st=new Date(d.getFullYear(),d.getMonth(),1).getTime();return S.ledger.filter(e=>e.ts>=st&&e.delta>0).reduce((a,e)=>a+e.delta,0)};
+function vGoal(){const G=S.goal;const cur=G&&G.month===monthKey();
+  if(!cur)return isDom()?card('goal','goalForm()','🏆 Set this month\'s goal','Pick a points target and a reward for hitting it','Set'):'';
+  const p=monthPts(),pct=Math.min(100,Math.round(p/G.pts*100)),hit=p>=G.pts;
+  return `<div class="card goal" onclick="goalTap()"><div class="grow"><h3>🏆 ${esc(G.reward)}</h3><p>${G.claimed?'Claimed ✓':hit?'Goal reached! Tap to claim':`${p} / ${G.pts} points this month`}</p><div class="bar light"><i style="width:${pct}%"></i></div></div><div class="ct sm">${G.claimed?'✓':hit&&!isDom()?'Claim':pct+'%'}</div></div>`}
+function goalForm(pre){const G=S.goal&&S.goal.month===monthKey()?S.goal:{pts:200,reward:pre||''};
+  sheet('Monthly goal',`<label class="f">Reward for hitting it</label><input id="g_r" value="${esc(pre||G.reward)}" placeholder="Spa day"><label class="f">Points to earn this month</label><input id="g_p" type="number" min="1" value="${G.pts}">`,[{label:'Save',fn:()=>{const r=$('#g_r').value.trim();if(!r){toast('Reward needed');return false}S.goal={month:monthKey(),reward:r,pts:Math.max(1,+$('#g_p').value||200),claimed:false}}},CANCEL])}
+function goalTap(){const G=S.goal,p=monthPts();
+  sheet('🏆 Monthly goal',`<p><b>${esc(G.reward)}</b></p><p>${p} of ${G.pts} points earned this month.</p>`,[...(!isDom()&&p>=G.pts&&!G.claimed?[{label:'Claim it 🎉',fn:()=>{G.claimed=true;S.gifts.push({id:uid(),title:G.reward,ts:Date.now(),used:false});toast('Claimed!')}}]:[]),...(isDom()?[{label:'Change goal',cls:'ghost',fn:()=>{setTimeout(()=>goalForm(),220)}}]:[]),CLOSE])}
+
+/* ---------- Letters ---------- */
+const unreadLetters=()=>S.letters.filter(l=>l.by!==S.role&&!l.read);
+function vLetters(){return unreadLetters().map(l=>`<div class="card letter" onclick="letterTap('${l.id}')"><div class="grow"><h3>💌 A letter from ${esc(S.people[l.by].name)}</h3><p>${fmt(l.ts)} · tap to read</p></div></div>`).join('')}
+function letterForm(){sheet('Write a letter to '+THEM(),`<textarea id="lt_t" style="min-height:160px" placeholder="Dear ${esc(THEM())}…"></textarea>`,[{label:'Send 💌',fn:()=>{const t=$('#lt_t').value.trim();if(!t){toast('Write something first');return false}S.letters.push({id:uid(),by:S.role,text:t,ts:Date.now(),read:false});toast('Sent')}},CANCEL])}
+function letterTap(id){const l=S.letters.find(x=>x.id===id);sheet('💌 From '+S.people[l.by].name,`<div class="letterbody">${esc(l.text)}</div><p style="color:var(--mut)">${fmt(l.ts)}</p>`,[...(l.by!==S.role&&!l.read?[{label:'Read ❤',fn:()=>{l.read=true;l.readAt=Date.now()}}]:[]),{label:'Write back',cls:'ghost',fn:()=>{if(l.by!==S.role)l.read=true;setTimeout(letterForm,220)}},CLOSE])}
+function lettersAll(){sheet('Letters',S.letters.slice().reverse().map(l=>`<div class="li" onclick="letterTap('${l.id}')" style="cursor:pointer"><div class="grow">${esc(l.text.slice(0,90))}${l.text.length>90?'…':''}<br><small>${esc(S.people[l.by].name)} · ${fmt(l.ts)}${l.read?' · read':''}</small></div></div>`).join('')||'<p style="color:var(--mut)">No letters yet.</p>',[{label:'Write one',fn:()=>{setTimeout(letterForm,220)}},CLOSE])}
+
+/* ---------- Daily mantra ---------- */
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const todayMantra=()=>{const L=S.mantraCfg.list;return L.length?L[dayIdx()%L.length]:''};
+function vMantra(){const m=todayMantra();if(!m)return '';const done=S.mantraLog[tdy()];
+  return `<div class="card mantra ${done?'done':''}" onclick="mantraTap()"><div class="grow"><h3>✨ “${esc(m)}”</h3><p>${done?(isDom()?`${esc(SUB())} said it today ✓`:'Said today ✓'):isDom()?`Waiting for ${esc(SUB())}`:`Type it out to say it${S.mantraCfg.pts?` · +${S.mantraCfg.pts}`:''}`}</p></div>${done?'<div class="ct sm">✓</div>':''}</div>`}
+function mantraTap(){const m=todayMantra();
+  if(isDom()){sheet('Daily mantra',`<label class="f">Mantras (one per line, one shows each day)</label><textarea id="mn_l" style="min-height:160px">${esc(S.mantraCfg.list.join('\n'))}</textarea><label class="f">Points for saying it</label><input id="mn_p" type="number" min="0" value="${S.mantraCfg.pts}">`,[{label:'Save',fn:()=>{S.mantraCfg.list=$('#mn_l').value.split('\n').map(x=>x.trim()).filter(Boolean);S.mantraCfg.pts=Math.max(0,+$('#mn_p').value||0)}},CANCEL]);return}
+  if(S.mantraLog[tdy()]){sheet('✨ Today\'s mantra',`<p class="bigq">“${esc(m)}”</p>`,[CLOSE]);return}
+  sheet('✨ Today\'s mantra',`<p class="bigq">“${esc(m)}”</p><label class="f">Type it out</label><input id="mn_t" autocomplete="off">`,[{label:'Say it',fn:()=>{if(norm($('#mn_t').value)!==norm(m)){toast('Not quite, try again');return false}S.mantraLog[tdy()]={ts:Date.now()};if(S.mantraCfg.pts)S.ledger.push({id:uid(),ts:Date.now(),delta:S.mantraCfg.pts,reason:'Daily mantra',by:'sub',kind:'mantra'});toast('Good girl ❤')}},CANCEL]);
+}
+
+/* ---------- Journal ---------- */
+const todayPrompt=()=>{const P=S.journalCfg.prompts;return P.length?P[dayIdx()%P.length]:'How was your day?'};
+const todayEntry=()=>S.journal.find(j=>j.date===tdy());
+function vJournalToday(){const j=todayEntry();
+  if(isDom())return j?card('journal',`journalTap('${j.id}')`,'📓 '+esc(SUB())+' wrote in their journal',esc(j.prompt),'Read'):'';
+  return j?'':card('journal','journalForm()','📓 Today\'s journal',esc(todayPrompt())+(S.journalCfg.pts?` · +${S.journalCfg.pts}`:''),'Write')}
+function journalForm(){const p=todayPrompt();sheet('📓 Journal',`<p class="bigq" style="font-size:18px">${esc(p)}</p><textarea id="jn_t" style="min-height:180px"></textarea>`,[{label:'Save',fn:()=>{const t=$('#jn_t').value.trim();if(!t){toast('Write something first');return false}if(todayEntry())return;S.journal.push({id:uid(),date:tdy(),prompt:p,text:t,ts:Date.now(),comments:[]});if(S.journalCfg.pts)S.ledger.push({id:uid(),ts:Date.now(),delta:S.journalCfg.pts,reason:'Journal entry',by:'sub',kind:'journal'});toast('Saved')}},CANCEL])}
+function journalTap(id){const j=S.journal.find(x=>x.id===id);
+  sheet('📓 '+new Date(j.date+'T12:00').toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}),`<p style="color:var(--mut)">${esc(j.prompt)}</p><div class="letterbody">${esc(j.text)}</div>${j.comments.map(c=>`<div class="m ${c.by===S.role?'me':''}" style="margin-top:8px">${esc(c.text)}<small>${esc(S.people[c.by].name)} · ${fmt(c.ts)}</small></div>`).join('')}<div class="addrow"><input id="jn_c" placeholder="Comment…"><button class="pill" onclick="journalComment('${id}')">Send</button></div>`,[{label:'All entries',cls:'ghost',fn:()=>{setTimeout(journalAll,220)}},CLOSE])}
+function journalComment(id){const v=$('#jn_c').value.trim();if(!v)return;S.journal.find(x=>x.id===id).comments.push({id:uid(),by:S.role,text:v,ts:Date.now()});save();journalTap(id)}
+function journalAll(){sheet('Journal',(!isDom()&&!todayEntry()?`<button class="pill" style="width:100%;margin-bottom:10px" onclick="closeSheet();setTimeout(journalForm,220)">Write today's entry</button>`:'')+S.journal.slice().reverse().map(j=>`<div class="li" onclick="journalTap('${j.id}')" style="cursor:pointer"><div class="grow"><b>${esc(j.prompt)}</b><br>${esc(j.text.slice(0,100))}${j.text.length>100?'…':''}<br><small>${j.date}${j.comments.length?` · ${j.comments.length} comment${j.comments.length>1?'s':''}`:''}</small></div></div>`).join('')||'<p style="color:var(--mut)">No entries yet.</p>',
+  [...(isDom()?[{label:'Edit prompts',cls:'ghost',fn:()=>{setTimeout(journalSettings,220)}}]:[]),CLOSE])}
+function journalSettings(){sheet('Journal prompts',`<label class="f">One per line, one shows each day</label><textarea id="jp_l" style="min-height:180px">${esc(S.journalCfg.prompts.join('\n'))}</textarea><label class="f">Points per entry</label><input id="jp_p" type="number" min="0" value="${S.journalCfg.pts}">`,[{label:'Save',fn:()=>{S.journalCfg.prompts=$('#jp_l').value.split('\n').map(x=>x.trim()).filter(Boolean);S.journalCfg.pts=Math.max(0,+$('#jp_p').value||0)}},CANCEL])}
+
+/* ---------- Mood trend ---------- */
+function moodHTML(){let cells='',c={green:0,yellow:0,red:0};
+  for(let i=29;i>=0;i--){const k=dk(addD(new Date(),-i)),x=S.checkins.filter(z=>z.date===k).slice(-1)[0];if(x)c[x.color]++;cells+=`<i title="${k}" style="background:${x?LIGHTS[x.color][3]:'#3a3a3a'}"></i>`}
+  return {html:`<div class="mood">${cells}</div>`,c}}
+function moodOpen(){const m=moodHTML();sheet('Mood, last 30 days',m.html+`<div class="stat"><span>🟢 Green</span><b>${m.c.green}</b></div><div class="stat"><span>🟡 Yellow</span><b>${m.c.yellow}</b></div><div class="stat"><span>🔴 Red</span><b>${m.c.red}</b></div>`+mut('Gray means no check-in that day.'),[{label:'All check-ins',cls:'ghost',fn:()=>{setTimeout(checkinTap,220)}},CLOSE])}
+
+/* ---------- Contract ---------- */
+const C_=()=>S.contract;
+const needSign=()=>C_().text&&!C_().signed[S.role];
+function contractOpen(){const c=C_();
+  const sig=r=>c.signed[r]?`✍️ ${esc(S.people[r].name)} signed ${fmt(c.signed[r])}`:`<span style="color:#F3D27A">${esc(S.people[r].name)} hasn't signed</span>`;
+  sheet('📜 Our contract',c.text?`<p style="color:var(--mut)">Version ${c.version}${c.reviewOn?` · review on ${new Date(c.reviewOn+'T12:00').toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'})}`:''}</p><div class="letterbody">${esc(c.text)}</div><p>${sig('dom')}<br>${sig('sub')}</p>`:'<p style="color:var(--mut)">No contract yet.</p>',
+  [...(needSign()?[{label:'Sign it ✍️',fn:()=>{c.signed[S.role]=Date.now();toast('Signed')}}]:[]),...(isDom()?[{label:c.text?'Edit':'Write it',cls:'ghost',fn:()=>{setTimeout(contractForm,220)}}]:[]),CLOSE])}
+function contractForm(){const c=C_();sheet('Contract',`<label class="f">Agreement (rules, limits, expectations, safeword)</label><textarea id="ct_t" style="min-height:240px">${esc(c.text)}</textarea><label class="f">Review on</label><input id="ct_r" type="date" value="${esc(c.reviewOn||dk(addD(new Date(),90)))}">`+mut('Saving a change resets both signatures so you can sign the new version.'),
+  [{label:'Save',fn:()=>{const t=$('#ct_t').value.trim();if(t!==c.text){c.text=t;c.version++;c.signed={dom:null,sub:null}}c.reviewOn=$('#ct_r').value;setTimeout(contractOpen,220)}},CANCEL])}
+
+/* ---------- Kink match ---------- */
+const KA={yes:'Yes',maybe:'Maybe',no:'No'};
+function kinkMatches(){const a=S.kinkAns.dom||{},b=S.kinkAns.sub||{};return S.kinkList.filter(k=>a[k.id]&&b[k.id]&&a[k.id]!=='no'&&b[k.id]!=='no').map(k=>({...k,both:a[k.id]==='yes'&&b[k.id]==='yes'}))}
+let kinkTab='answer';
+function kinkOpen(tab){if(tab)kinkTab=tab;const mine=S.kinkAns[S.role]||{},left=S.kinkList.filter(k=>!mine[k.id]).length;
+  const tabs=`<div class="seg"><button class="${kinkTab==='answer'?'on':''}" onclick="kinkOpen('answer')">Answer${left?` (${left})`:''}</button><button class="${kinkTab==='match'?'on':''}" onclick="kinkOpen('match')">Matches (${kinkMatches().length})</button></div>`;
+  let body;
+  if(kinkTab==='answer')body=mut(`Your answers are private. ${esc(THEM())} only sees things you both said Yes or Maybe to.`)+S.kinkList.map(k=>`<div class="feat"><div class="grow">${esc(k.text)}</div><div class="yn three">${Object.keys(KA).map(v=>`<button class="${v==='yes'?'y':v==='no'?'n':'m'} ${mine[k.id]===v?'on':''}" onclick="kinkSet('${k.id}','${v}')">${KA[v]}</button>`).join('')}</div></div>`).join('')+`<div class="addrow"><input id="kk_t" placeholder="Add your own…"><button class="pill" onclick="kinkAdd()">Add</button></div>`;
+  else{const M=kinkMatches();body=M.length?M.map(k=>`<div class="li"><div class="grow">${esc(k.text)}</div><span class="chip ${k.both?'ok':'wait'}">${k.both?'Both Yes':'Maybe'}</span></div>`).join(''):'<p style="color:var(--mut)">No matches yet. Matches show up once you have both answered.</p>'}
+  const sh=$('#sh'),sc=sh.classList.contains('on')?sh.scrollTop:0;sheet('🔥 Kink match',tabs+body,[CLOSE]);sh.scrollTop=sc;
+}
+function kinkSet(id,v){S.kinkAns[S.role]=S.kinkAns[S.role]||{};S.kinkAns[S.role][id]=v;save();kinkOpen()}
+function kinkAdd(){const t=$('#kk_t').value.trim();if(!t)return;S.kinkList.push({id:uid(),text:t,by:S.role});save();kinkOpen()}
+
+/* ---------- Scene log ---------- */
+function sceneForm(s){const e=s||{title:'',date:tdy(),plan:'',limits:'',safeword:''};
+  sheet(s?'Edit scene':'Plan a scene',`<label class="f">Title</label><input id="sc_t" value="${esc(e.title)}" placeholder="Friday night"><label class="f">Date</label><input id="sc_d" type="date" value="${esc(e.date)}"><label class="f">The plan</label><textarea id="sc_p">${esc(e.plan)}</textarea><label class="f">Limits for this scene</label><textarea id="sc_l">${esc(e.limits)}</textarea><label class="f">Safeword</label><input id="sc_s" value="${esc(e.safeword)}" placeholder="Red">`,
+  [{label:'Save',fn:()=>{const t=$('#sc_t').value.trim()||'Scene';const v={title:t,date:$('#sc_d').value||tdy(),plan:$('#sc_p').value.trim(),limits:$('#sc_l').value.trim(),safeword:$('#sc_s').value.trim()};if(s)Object.assign(s,v);else S.scenes.push({id:uid(),by:S.role,ts:Date.now(),rating:{},notes:{},...v})}},...(s?[{label:'Delete',cls:'danger',fn:()=>{if(!sure('Delete this scene?'))return false;S.scenes=S.scenes.filter(x=>x.id!==s.id)}}]:[]),CANCEL])}
+function scenesOpen(){const L=S.scenes.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  sheet('🎬 Scene log',L.map(s=>{const past=s.date<=tdy(),r=s.rating||{};return `<div class="li" onclick="sceneTap('${s.id}')" style="cursor:pointer"><div class="grow"><b>${esc(s.title)}</b><br><small>${s.date}${past?` · ${esc(DOM())} ${r.dom?'★'.repeat(r.dom):'–'} · ${esc(SUB())} ${r.sub?'★'.repeat(r.sub):'–'}`:' · planned'}</small></div>${past&&!r[S.role]?'<span class="chip wait">Rate it</span>':''}</div>`}).join('')||'<p style="color:var(--mut)">No scenes yet.</p>',[{label:'Plan a scene',fn:()=>{setTimeout(()=>sceneForm(),220)}},CLOSE])}
+function sceneTap(id){const s=S.scenes.find(x=>x.id===id),past=s.date<=tdy(),r=s.rating||{},n=s.notes||{};
+  const sect=(t,v)=>v?`<h2 class="sec" style="font-size:14px">${t}</h2><div class="letterbody">${esc(v)}</div>`:'';
+  sheet('🎬 '+s.title,`<p style="color:var(--mut)">${s.date}${s.safeword?` · safeword: <b>${esc(s.safeword)}</b>`:''}</p>${sect('Plan',s.plan)}${sect('Limits',s.limits)}${past?['dom','sub'].map(x=>r[x]?`<p><b>${esc(S.people[x].name)}:</b> ${'★'.repeat(r[x])}${n[x]?` · ${esc(n[x])}`:''}</p>`:'').join(''):''}
+    ${past&&!r[S.role]?`<label class="f">How was it? (1–5)</label><div class="opts" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5].map(v=>`<div class="opt" onclick="sceneRate('${id}',${v})" style="padding:12px 4px"><div class="n">${v}★</div></div>`).join('')}</div><label class="f">Note (optional)</label><input id="sc_n">`:''}`,
+  [{label:'Edit',cls:'ghost',fn:()=>{setTimeout(()=>sceneForm(s),220)}},{label:'Back',cls:'ghost',fn:()=>{setTimeout(scenesOpen,220)}}])}
+function sceneRate(id,v){const s=S.scenes.find(x=>x.id===id);s.rating=s.rating||{};s.notes=s.notes||{};s.rating[S.role]=v;s.notes[S.role]=($('#sc_n')||{}).value||'';save();sceneTap(id);toast('Thanks ❤')}
+
+/* ---------- Task ideas bank ---------- */
+const IDEAS={
+ task:['Bring {D} a drink when they get home','Kneel and greet {D} at the door','Send {D} a selfie at lunch','Lay out {D}\'s clothes for tomorrow','Write 3 things you love about {D}','No phone at the dinner table','Wear something {D} picks','10-minute massage for {D}','Tidy the bedroom before bed','Drink a glass of water first thing'],
+ ritual:['Kneel and say good morning','Thank {D} for the day at bedtime','Lunchtime check-in text','Tell {D} about your day','Ask {D} what they need tonight'],
+ reward:['You pick the movie|20','Breakfast in bed|40','Massage from {D}|50','Sleep in on Saturday|60','Pick a dinner out|75','Bubble bath, no interruptions|40','New toy of your choice|200'],
+ punishment:['Corner time, 10 minutes','Write lines','No dessert tonight','Early bedtime','Kneel quietly for 5 minutes','No phone for an hour','An extra chore'],
+};
+let ideaTab='task';
+function ideasBank(tab){if(tab)ideaTab=tab;
+  const tabs=`<div class="seg">${Object.keys(IDEAS).map(k=>`<button class="${ideaTab===k?'on':''}" onclick="ideasBank('${k}')">${({task:'Tasks',ritual:'Rituals',reward:'Rewards',punishment:'Punish'})[k]}</button>`).join('')}</div>`;
+  sheet('💡 Task ideas',tabs+IDEAS[ideaTab].map((x,i)=>{const [t,c]=fill(x).split('|');return `<div class="li"><div class="grow">${esc(t)}${c?` <small>· ${c} pts</small>`:''}</div><button class="pill" style="padding:8px 14px" onclick="ideaBankAdd('${ideaTab}',${i},this)">Add</button></div>`}).join(''),[CLOSE])}
+function ideaBankAdd(type,i,btn){const [t,c]=fill(IDEAS[type][i]).split('|');propCreate({type,title:t,desc:'',pts:type==='reward'?+c:1});btn.textContent='Added ✓';btn.disabled=true;save();render()}
+
+/* ---------- Today / Tasks / Discipline / Us views ---------- */
+function habitCard(h,o){const t=dk(new Date()),c=o===0?(h.log[t]||0):0,pend=o===0&&S.pending.some(x=>x.habitId===h.id&&x.date===t),sk=o===0&&h.skip&&h.skip[t];
+  return `<div class="card ${(c>=h.target&&!pend)||sk==='yes'?'done':''}" onclick="habitTap('${h.id}')"><div class="grow"><h3>${esc(h.title)} ${esc(h.emoji)}</h3><p>${esc(h.desc)}</p>${chipsFor(h)}${pend?`<div class="chips"><span class="chip wait">⏳ Waiting for ${esc(DOM())}</span></div>`:''}${sk==='yes'?`<div class="chips"><span class="chip ok">Skipped today</span></div>`:sk==='asked'?`<div class="chips"><span class="chip wait">Skip asked</span></div>`:''}<div class="hist">${histRow(h)}</div></div><div class="ct">${sk==='yes'?'–':c+'/'+h.target}</div></div>`}
+function vHabitsAll(){
+  if(!S.habits.length)return sec('Habits')+`<div class="empty">No habits yet. Tap + to add one.</div>`;
+  const groups={};S.habits.forEach(h=>{const o=dueOffset(h);(groups[o]=groups[o]||[]).push(h)});
+  return Object.keys(groups).map(Number).sort((a,b)=>(a<0?99:a)-(b<0?99:b)).map(o=>sec(o===0?'Today':o===1?'Tomorrow':o<0?'Not scheduled':DAYN[addD(new Date(),o).getDay()])+groups[o].map(h=>habitCard(h,o)).join('')).join('');
+}
+function vBonusAll(){return (on('dailyPick')?vPick():'')+(on('plug')?vPlug():'')+(on('bonusPics')?vBonus():'')}
+function vShowMeCards(forNeeds){const L=S.showme.filter(s=>isDom()?(forNeeds?s.status==='sent':['scheduled','open'].includes(s.status)):(forNeeds?s.status==='open':s.status==='sent'));
+  return L.map(s=>card('show',`showTap('${s.id}')`,'📸 '+esc(s.text),s.status==='scheduled'?`Hidden · arrives by ${whenTxt(s.revealAt)}`:s.status==='open'?`${leftTxt(s.deadline-tnow())}${s.pts?` · +${s.pts}`:''}`:isDom()?'The pic is in':'Waiting for '+esc(DOM()),s.status==='scheduled'?'🤫':s.status==='open'?(isDom()?'⏳':'📷'):(isDom()?'Review':'⏳'))).join('')}
+function needs(){const out=[];const D=isDom();
+if(PUSHOFF)out.push(card('pend','enablePush()','🔔 Alerts are off on this phone',PUSHDENIED?'Notifications are blocked for this app. Allow them in your phone settings, then tap here.':'Tap to turn them on so you get pics, ratings and messages.','Turn on'));
+  const votes=votesForMe();if(votes.length)out.push(card('vote','buildOpen()',`🗳 ${votes.length} feature${votes.length>1?'s':''} waiting for your vote`,`${esc(THEM())} said Yes to ${votes.slice(0,3).map(catName).map(esc).join(', ')}${votes.length>3?'…':''}`,'Vote'));
+  if(on('contract')&&needSign())out.push(card('','contractOpen()','📜 Contract waiting for your signature',`Version ${C_().version}`,'Sign'));
+  if(D){
+    S.pending.forEach(p=>out.push(`<div class="card pend" onclick="pendingTap('${p.id}')"><div class="grow"><h3>${esc(p.title)}</h3><p>Sent ${fmt(p.ts)}${p.bonus?' · early bonus':''}${p.photo?' · 📷':''}</p></div><div class="ct sm">Review</div></div>`));
+    if(on('permissions'))S.perms.filter(p=>p.status==='asked').forEach(p=>out.push(card('perm',`permTap('${p.id}')`,'🙋 '+esc(p.text),`${esc(SUB())} asks permission · ${fmt(p.ts)}`,'Answer')));
+    if(on('proposals'))S.proposals.filter(p=>p.status==='asked').forEach(p=>out.push(card('perm',`propTap('${p.id}')`,`💭 ${esc(p.title)}`,`${esc(SUB())} proposes a ${esc(PTYPE[p.type].toLowerCase())}`,'Review')));
+    if(on('extensions')){S.quick.filter(q=>q.ext&&q.ext.status==='asked'&&!q.done).forEach(q=>out.push(card('perm',`extTap('${q.id}')`,`⏱ +${q.ext.mins} min on “${esc(q.title)}”?`,`${esc(SUB())} asks for more time`,'Answer')));
+      S.habits.forEach(h=>Object.entries(h.skip||{}).forEach(([k,v])=>{if(v==='asked')out.push(card('perm',`skipTap('${h.id}','${k}')`,`⏭ Skip “${esc(h.title)}”?`,`${esc(SUB())} asks to skip ${k===tdy()?'today':k}`,'Answer'))}))}
+    if(on('showMe'))out.push(vShowMeCards(true));
+    if(on('earnback'))S.earnbacks.filter(e=>e.status==='sent').forEach(e=>out.push(card('earn',`earnTap('${e.id}')`,esc(e.task),`Earn it back: done · +${e.pts}`,'Review')));
+    if(on('wishlist'))S.wishes.filter(w=>w.status==='asked').forEach(w=>out.push(card('pend',`wishTap('${w.id}')`,'💡 '+esc(w.title),`${esc(SUB())} wishes for this`,'Set cost')));
+    if(on('bonusPics')&&S.bonusCfg&&S.bonusCfg.enabled){const w=S.bonusPics.filter(b=>b.status==='sent');if(w.length)out.push(card('pick','bonusTap()',`📸 ${w.length} pic${w.length>1?'s':''} to rate`,`${esc(SUB())} sent you ${w.length>1?'pics':'a pic'} · ${esc(S.bonusCfg.title)}`,'Rate'))}
+if(on('aftercare'))out.push(vCare());
+  }else{
+    if(on('rules')&&S.rules.some(r=>!r.ack))out.push(vRules());
+    if(on('showMe'))out.push(vShowMeCards(true));
+    if(on('earnback'))S.earnbacks.filter(e=>e.status==='open').forEach(e=>out.push(card('earn',`earnTap('${e.id}')`,esc(e.task),`Earn back +${e.pts} · lost for: ${esc(e.reason)}`,'Do it')));
+    if(on('permissions'))S.perms.filter(p=>p.status!=='asked'&&!p.seen).forEach(p=>out.push(card(p.status==='yes'?'okc':'noc',`permTap('${p.id}');render()`,`${p.status==='yes'?'✅ Yes':'❌ No'}: ${esc(p.text)}`,p.reply?esc(p.reply):'Tap to dismiss')));
+    if(on('proposals'))S.proposals.filter(p=>p.status!=='asked'&&!p.seen).forEach(p=>out.push(card(p.status==='yes'?'okc':'noc',`propTap('${p.id}');render()`,`${p.status==='yes'?'✅ Approved':'❌ Declined'}: ${esc(p.title)}`,'Tap to dismiss')));
+    if(on('bonusPics')&&S.bonusCfg)S.bonusPics.filter(b=>b.status==='rated'&&!b.seen&&b.ratedAt).forEach(b=>out.push(card('okc',`bonusSeen('${b.id}')`,`📸 ${esc(DOM())} rated your pic ${b.pts}/${S.bonusCfg.maxPts}`,b.comment?'“'+esc(b.comment)+'”':'Tap to see it','View')));
+if(on('aftercare'))out.push(S.aftercare.filter(a=>a.status!=='done').length?vCare():'');
+  }
+  return out.filter(Boolean);
+}
+function greet(){const h=new Date().getHours();return h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function quickActions(){const D=isDom(),a=[];
+  if(D){if(on('showMe'))a.push(['📸','Show me','showForm()']);if(on('praise'))a.push(['❤',S.praiseLabel||'Good job','praise()']);if(on('timed'))a.push(['⏱','Challenge','quickForm()']);if(on('letters'))a.push(['💌','Letter','letterForm()']);if(on('restrictions'))a.push(['🚫','Restrict','resForm()']);if(on('punishJar'))a.push(['🫙','Jar','punishJar()']);if(on('teases'))a.push(['😈','Tease','teaseForm()']);}
+  else{if(on('permissions'))a.push(['🙋','Ask','permAsk()']);if(on('aftercare')&&!S.aftercare.some(x=>x.status!=='done'))a.push(['🫂','Cuddles','careAsk()']);if(on('letters'))a.push(['💌','Letter','letterForm()']);if(on('journal'))a.push(['📓','Journal','journalAll()']);if(on('proposals'))a.push(['💭','Propose','propForm()']);if(on('wishlist'))a.push(['🎁','Wish','wishForm()']);}
+  a.push(['💬','Chat','openChat()'],['💡','App idea','ideasOpen()'],['⏸','Pause','pauseStart()']);
+  if(S.pause)a.pop();
+  return `<div class="qa">${a.map(x=>`<button onclick="${x[2]}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>`}
+function vToday(){const D=isDom(),n=needs(),t=tdy();
+  const lvl=on('levels')&&S.levels.length?levelOf(lifetime()).cur:null;
+  let h=vLetters()+`<div class="hero"><div class="hi">${greet()}, ${esc(ME())}</div><div class="stats"><div onclick="S.tab='rewards';render()"><b>${balance()}</b><small>points</small></div>${on('streaks')?`<div onclick="streakTap()"><b>🔥 ${curStreak()}</b><small>streak</small></div>`:''}${lvl?`<div onclick="levelTap()"><b>${esc(lvl.emoji||'')}</b><small>${esc(lvl.name)}</small></div>`:''}</div></div>`+quickActions();
+  if(n.length)h+=`<h2 class="sec">Needs you <span class="cnt">${n.length}</span></h2>`+n.join('');
+  let how='';if(on('checkin'))how+=vCheckin();if(D&&on('praise'))how+=vPraise();if(on('mantra'))how+=vMantra();
+  if(how)h+=sec(D?`${esc(SUB())} today`:'How are you')+how;
+  if(on('restrictions'))h+=vRestrictions();
+  if(on('teases'))h+=vTeases();
+  const q=on('timed')?vQuick():'';const rit=on('rituals')?vRituals().replace(sec('Rituals'),''):'';
+  const hs=S.habits.filter(x=>dueOffset(x)===0).map(x=>habitCard(x,0)).join('');
+  const jr=on('journal')?vJournalToday():'';const gifts=on('rewardJar')||on('goal')?vGifts():'';
+  const todo=q.replace(/<h2 class="sec">Timed challenges<\/h2>/,'')+(on('showMe')?vShowMeCards(false):'')+rit+jr+hs;
+  if(todo)h+=sec('Today')+todo;
+  const bonus=vBonusAll();if(bonus)h+=sec('Bonus points')+bonus;
+  if(gifts)h+=gifts;
+  if(!todo&&!n.length&&!bonus)h+=`<div class="empty">All clear for today ❤</div>`;
+  return h;
+}
+function vTasks(){const D=isDom();let h='';
+  if(on('streaks'))h+=vStreak();
+  if(on('timed'))h+=vQuick();
+  if(D&&on('hidden')){const H=S.quick.filter(q=>q.hidden);if(H.length)h+=sec('Hidden until later')+H.map(q=>card('quick',`quickTap('${q.id}')`,'🤫 '+esc(q.title),`Appears ${whenTxt(q.revealAt)} · ${q.mins} min${q.pts?` · +${q.pts}`:''}`,'')).join('')}
+  if(on('rituals'))h+=vRituals();
+  h+=vHabitsAll();
+  if(D&&on('ideasBank'))h+=card('ghostcard','ideasBank()','💡 Task ideas','Ready-made tasks, rituals, rewards and punishments','Browse');
+  return h;
+}
+function vDiscipline(){let h='';
+  if(on('earnback'))h+=vEarn();
+  if(on('restrictions')){h+=vRestrictions();if(isDom()&&!activeRes().length)h+=card('ghostcard','resForm()','🚫 Add a restriction','A timed rule with a countdown','+')}
+  if(isDom()&&on('punishJar'))h+=card('jar','punishJar()','🫙 Punishment jar','Draw a random punishment from the library','Draw');
+  if(on('punishments'))h+=vPunish().replace(/<div class="intro">.*?<\/div>/s,'').replace(/<h2 class="sec">Library<\/h2>/,'')+'';
+  if(on('earnback'))h+=vDeducts();
+  return h||`<div class="empty">Nothing here. Turn on Punishments or Restrictions in Build our app.</div>`;
+}
+function vUs(){const D=isDom();let h='';
+  if(on('aftercare')&&!D)h+=vCare();
+  h+=sec('Together');
+  if(on('rules'))h+=vRules();
+  if(on('contract'))h+=card('',`contractOpen()`,'📜 Contract',C_().text?`Version ${C_().version} · ${C_().signed.dom&&C_().signed.sub?'signed by both':'waiting for signatures'}${C_().reviewOn?` · review ${C_().reviewOn}`:''}`:(D?'Write your agreement':'Not written yet'),'Open');
+  if(on('report'))h+=card('',`showReport(0)`,'📋 Weekly report card',reportLine(),'Open');
+  if(on('journal'))h+=card('journal',`journalAll()`,'📓 Journal',`${S.journal.length} entr${S.journal.length===1?'y':'ies'}${todayEntry()?' · written today ✓':''}`,'Open');
+  if(on('letters'))h+=card('letter',`lettersAll()`,'💌 Letters',`${S.letters.length} letter${S.letters.length===1?'':'s'}`,'Open');
+  if(on('permissions'))h+=card('perm',`permLog()`,'🙋 Permission log',`${S.perms.length} asked`,'Open');
+  if(on('mood')&&on('checkin')){const m=moodHTML();h+=`<div class="card" onclick="moodOpen()"><div class="grow"><h3>🌡 Mood, last 30 days</h3>${m.html}</div></div>`}
+  if(on('kinks'))h+=card('kink',`kinkOpen()`,'🔥 Kink match',`${kinkMatches().length} match${kinkMatches().length===1?'':'es'}${S.kinkList.some(k=>!(S.kinkAns[S.role]||{})[k.id])?' · some left to answer':''}`,'Open');
+  if(on('scenes'))h+=card('scene',`scenesOpen()`,'🎬 Scene log',`${S.scenes.length} scene${S.scenes.length===1?'':'s'}${S.scenes.some(s=>s.date<=tdy()&&!(s.rating||{})[S.role])?' · one to rate':''}`,'Open');
+  if(on('notes')){h+=sec('Lists')+vNotes()}
+  h+=sec('Our app')+card('build','buildOpen()','🛠 Build our app',`${CAT.filter(c=>on(c[1])).length} of ${CAT.length} features on${votesForMe().length?` · ${votesForMe().length} waiting for your vote`:''}`,'Open')+
+    card('build','ideasOpen()','💡 App Ideas',`${S.ideas.filter(i=>i.status==='new').length} new · ${S.ideas.filter(i=>i.status==='ready').length} ready for Claude · ${S.ideas.filter(i=>i.status==='built').length} built`,'Open');
+  return h;
+}
+
+/* Sheet */
+function sheet(title,html,acts=[]){
+  const sh=$('#sh');
+  sh.innerHTML=`<h3>${esc(title)}</h3>${html}${acts.length?`<div class="acts">${acts.map((a,i)=>`<button class="pill ${a.cls||''}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div>`:''}`;
+  sh.querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{const a=acts[+b.dataset.i];const r=a.fn?a.fn():undefined;if(r===false)return;closeSheet();render()});
+  sh.classList.add('on');$('#sscrim').classList.add('on');
+}
+function closeSheet(){$('#sh').classList.remove('on');$('#sscrim').classList.remove('on')}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render();window.scrollTo(0,0)});
+boot();
+
+/* ---------- Our Dynamic: first-time setup, sign-in, safeword and privacy (public edition) ---------- */
+const PRESETS={
+  gentle:{name:'Gentle start',desc:'Habits, rewards, check-ins, aftercare, letters, rules and notes. A soft way to begin.',on:['rituals','streaks','levels','wishlist','praise','checkin','aftercare','letters','rules','notes','mood']},
+  classic:{name:'Classic',desc:'The full daily dynamic: rituals, timed challenges, rewards, punishments, earn-backs, check-ins and more. (Photo bonus games stay off until you both turn them on.)',on:null},
+  everything:{name:'Everything',desc:'Turn on every section. You can switch any of them off later.',on:'all'},
+  minimal:{name:'Just the basics',desc:'Only habits, points and rewards. Add more any time from "Build our app".',on:[]}
+};
+function gateShow(html){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}g.innerHTML=`<div class="gcard">${html}</div>`;g.classList.add('on');g.scrollTop=0}
+function gateHide(){const g=$('#gate');if(g)g.classList.remove('on')}
+function gateErr(m){const e=$('#g_err');if(e)e.textContent=m}
+function setupWizard(){
+  gateShow(`<div class="gbrand"><img src="__APPICON__" alt="" width="54" height="54"><div><h1>Welcome</h1><p class="gmut">Let's set up your app together. It takes about two minutes.</p></div></div>
+  <div class="gsec"><h3>Before you start</h3>
+    <p class="gmut">This app is for adults (18+) in a consensual relationship. Use it together, agree on limits, and either of you can pause everything at any time with the 🛑 safeword button. Everything you add stays on your own server.</p>
+    <label class="gchk"><input type="checkbox" id="g_adult"> We are both 18 or older and we are setting this up together.</label></div>
+  <div class="gsec"><h3>Who's who</h3>
+    <div class="g2"><div><label class="f">Leading partner's name</label><input id="g_dn" placeholder="e.g. Sam" autocapitalize="words"></div><div><label class="f">Their title</label><input id="g_dt" value="Dominant"></div></div>
+    <div class="g2"><div><label class="f">Following partner's name</label><input id="g_sn" placeholder="e.g. Jordan" autocapitalize="words"></div><div><label class="f">Their title</label><input id="g_st" value="Submissive"></div></div>
+    <p class="gmut small">Use whatever names and titles fit you two: Sir, Mistress, Daddy, Captain, pet, brat, or just your first names.</p>
+    <label class="f">I am…</label><div class="seg" id="g_me"><button data-v="dom" class="on">The leading partner</button><button data-v="sub">The following partner</button></div></div>
+  <div class="gsec"><h3>Passwords</h3>
+    <div class="g2"><div><label class="f">My password</label><input id="g_p1" type="password" autocomplete="new-password" placeholder="6+ characters"></div><div><label class="f">My partner's password</label><input id="g_p2" type="password" autocomplete="new-password" placeholder="6+ characters"></div></div>
+    <p class="gmut small">Each of you signs in with your own name and password. Your partner can change theirs later in Settings.</p></div>
+  <div class="gsec"><h3>What should the app do?</h3>
+    ${Object.entries(PRESETS).map(([k,p],i)=>`<label class="gopt"><input type="radio" name="g_pre" value="${k}" ${k==='gentle'?'checked':''}><span><b>${p.name}</b><br><span class="gmut small">${p.desc}</span></span></label>`).join('')}
+    <label class="f" style="margin-top:12px">The praise button says</label><input id="g_praise" value="Good job" maxlength="24">
+    <label class="gchk"><input type="checkbox" id="g_examples" checked> Add a few example habits, rewards and rituals (easy to edit or delete)</label></div>
+  <div id="g_err" class="gerr"></div>
+  <button class="gbtn" id="g_go">Create our app</button>`);
+  let me='dom';document.querySelectorAll('#g_me button').forEach(b=>b.onclick=()=>{me=b.dataset.v;document.querySelectorAll('#g_me button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#g_go').onclick=async()=>{
+    gateErr('');
+    if(!$('#g_adult').checked)return gateErr('Please confirm you are both 18 or older.');
+    const dn=$('#g_dn').value.trim(),sn=$('#g_sn').value.trim();
+    if(!dn||!sn)return gateErr('Enter both names.');
+    if(dn.toLowerCase()===sn.toLowerCase())return gateErr('Use two different names so each of you can sign in.');
+    const pre=document.querySelector('input[name=g_pre]:checked').value;
+    const st=seed({dom:dn,domTitle:$('#g_dt').value.trim()||'Dominant',sub:sn,subTitle:$('#g_st').value.trim()||'Submissive',preset:pre,examples:$('#g_examples').checked,praise:$('#g_praise').value.trim()||'Good job'});
+    $('#g_go').disabled=true;
+    try{
+      const r=await fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adult:true,myRole:me,myPassword:$('#g_p1').value,partnerPassword:$('#g_p2').value,state:st})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'Setup failed');
+      lset(KEY+'.role',me);location.reload();
+    }catch(e){gateErr(e.message);$('#g_go').disabled=false}
+  };
+}
+function resetPasswords(info){
+  gateShow(`<div class="gbrand"><img src="__APPICON__" alt="" width="54" height="54"><div><h1>New passwords</h1><p class="gmut">Your app is still here. Pick new passwords for both of you.</p></div></div>
+    <label class="gchk"><input type="checkbox" id="g_adult"> We are both 18 or older and we are doing this together.</label>
+    <label class="f">I am…</label><div class="seg" id="g_me"><button data-v="dom" class="on">${esc(info.names.dom)}</button><button data-v="sub">${esc(info.names.sub)}</button></div>
+    <div class="g2"><div><label class="f">My new password</label><input id="g_p1" type="password" autocomplete="new-password" placeholder="6+ characters"></div><div><label class="f">My partner's new password</label><input id="g_p2" type="password" autocomplete="new-password" placeholder="6+ characters"></div></div>
+    <div id="g_err" class="gerr"></div><button class="gbtn" id="g_go">Save passwords</button>`);
+  let me='dom';document.querySelectorAll('#g_me button').forEach(b=>b.onclick=()=>{me=b.dataset.v;document.querySelectorAll('#g_me button').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#g_go').onclick=async()=>{gateErr('');if(!$('#g_adult').checked)return gateErr('Please confirm you are both 18 or older.');
+    try{const r=await fetch('api/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({adult:true,myRole:me,myPassword:$('#g_p1').value,partnerPassword:$('#g_p2').value})});const j=await r.json();if(!r.ok)throw new Error(j.error);lset(KEY+'.role',me);location.reload()}catch(e){gateErr(e.message)}};
+}
+function loginScreen(info){
+  const names=info&&info.names;
+  gateShow(`<div class="gbrand"><img src="__APPICON__" alt="" width="54" height="54"><div><h1>${esc(info&&info.appName||'Our Dynamic')}</h1><p class="gmut">Sign in on this phone.</p></div></div>
+    ${names?`<label class="f">Who are you?</label><div class="seg" id="l_who"><button data-v="${esc(names.dom)}">${esc(names.dom)}</button><button data-v="${esc(names.sub)}">${esc(names.sub)}</button></div>`:`<label class="f">Name</label><input id="l_name">`}
+    <label class="f">Password</label><input id="l_pw" type="password" autocomplete="current-password">
+    <div id="g_err" class="gerr"></div><button class="gbtn" id="l_go">Sign in</button>`);
+  let who='';document.querySelectorAll('#l_who button').forEach(b=>b.onclick=()=>{who=b.dataset.v;document.querySelectorAll('#l_who button').forEach(x=>x.classList.toggle('on',x===b));$('#l_pw').focus()});
+  const go=async()=>{gateErr('');const name=who||($('#l_name')&&$('#l_name').value)||'';if(!name)return gateErr('Tap your name first.');
+    try{const r=await fetch('api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,password:$('#l_pw').value,app:!!DYNA})});const j=await r.json();if(!r.ok)throw new Error(j.error);
+      lset(KEY+'.role',j.role);if(DYNA&&j.token&&DYNA.setToken)try{DYNA.setToken(j.token)}catch(e){}location.reload()}catch(e){gateErr(e.message)}};
+  $('#l_go').onclick=go;$('#l_pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function signOut(){if(!sure('signout'))return;try{await fetch('api/logout',{method:'POST'})}catch(e){}try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.base');localStorage.removeItem(KEY+'.ver')}catch(e){}if(DYNA&&DYNA.setToken)try{DYNA.setToken('')}catch(e){}location.reload()}
+function passwordForm(){closeDrawer();sheet('Change my password',`<label class="f">Current password</label><input id="pw_c" type="password" autocomplete="current-password"><label class="f">New password</label><input id="pw_n" type="password" autocomplete="new-password" placeholder="6+ characters">`,
+  [{label:'Save',fn:()=>{fetch('api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:$('#pw_c').value,password:$('#pw_n').value})}).then(async r=>{const j=await r.json();toast(r.ok?'Password changed':j.error)}).catch(()=>toast('Could not reach the server'))}},{label:'Cancel',cls:'ghost'}])}
+/* Safeword: pauses everything at once. Only the person who called it can lift it. */
+function vSafeword(){if(S.pause&&S.pause.safeword)return '';return `<button class="safeword" onclick="safewordStart()" aria-label="Safeword">🛑 Safeword</button>`}
+function safewordStart(){
+  sheet('🛑 Safeword',`<p>This stops everything right now: every timer, task, punishment and penalty is frozen, and ${esc(S.people[isDom()?'sub':'dom'].name)} gets an alert to stop and check in with you.</p><p class="gmut small">Only you can lift it.</p><label class="f">Anything you want to say? (optional)</label><input id="sw_n" placeholder="I need a hug / I need space / call me">`,
+  [{label:'🛑 Call safeword',cls:'danger',fn:()=>{S.pause={start:Date.now(),by:S.role,note:$('#sw_n').value.trim(),safeword:true};const t=tdy();if(!S.pausedDays.includes(t))S.pausedDays.push(t);toast('Safeword called. Everything is paused.')}},{label:'Cancel',cls:'ghost'}]);
+}
+function privacyForm(){
+  closeDrawer();
+  sheet('🔐 Privacy & data',`<label class="f">Delete photos automatically after</label><select id="pv_keep">${[[0,'Never (keep them)'],[1,'1 day'],[7,'7 days'],[30,'30 days'],[90,'90 days'],[365,'1 year']].map(([v,l])=>`<option value="${v}" ${(+S.photoKeepDays||0)===v?'selected':''}>${l}</option>`).join('')}</select>
+    <p class="gmut small">Photo proof is stored only on your server. Older photos are removed for good; the rest of your history stays.</p>
+    <div class="row" onclick="location.href='api/export'"><div class="ric">⬇</div>Download all our data (JSON file)</div>
+    <h3 style="margin-top:18px">Delete everything</h3><p class="gmut small">Erases every habit, point, note, message and photo for both of you and starts over at setup. This can't be undone.</p>
+    <label class="f">Type DELETE EVERYTHING</label><input id="pv_conf" autocapitalize="characters"><label class="f">Your password</label><input id="pv_pw" type="password">`,
+    [{label:'Save',fn:()=>{S.photoKeepDays=+$('#pv_keep').value;toast('Saved')}},
+     {label:'Delete everything',cls:'danger',fn:()=>{fetch('api/wipe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:$('#pv_conf').value.trim(),password:$('#pv_pw').value})}).then(async r=>{const j=await r.json();if(!r.ok)return toast(j.error);try{localStorage.clear()}catch(e){}location.reload()});return false}},
+     {label:'Close',cls:'ghost'}]);
+}
+
+</script>
+</body>
+</html>

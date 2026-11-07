@@ -1,0 +1,12 @@
+{
+  "name": "Our Dynamic",
+  "exe": "OurDynamic",
+  "appId": "com.ourdynamic.desktop",
+  "version": "1.0.0",
+  "publisher": "Our Dynamic",
+  "bg": "#242424",
+  "icon": "../icons/dynamic.png",
+  "apps": [
+    { "id": "dynamic", "name": "Our Dynamic", "kind": "server", "icon": "../icons/dynamic.png", "bg": "#242424" }
+  ]
+}
