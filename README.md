@@ -20,7 +20,7 @@ Works on **Android** (app with alerts even when closed), **iPhone** (Safari → 
 
 ## Install
 
-**[Download the latest release](../../releases/latest)** → unzip `our-dynamic-1.0.0.zip` → open **START HERE.html**.
+**[Download the latest release](../../releases/latest)** → unzip `our-dynamic-1.1.0.zip` → open **START HERE.html**.
 
 Short version, on any Linux machine:
 

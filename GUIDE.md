@@ -140,6 +140,7 @@ Sit down together and open the https address on one phone. The setup takes about
 - Open **☰ → Build our app** together and vote on the sections you want.
 - Fill in the **Limits** list (☰ → Notes lists) before anything else.
 - Edit or delete the example habits and rewards, and add your own (or use **Task ideas**).
+- Each habit has a **When is it due?** choice: on set days, only when the leading partner assigns it (from the habit's card, for today or tomorrow), or on a repeating schedule you set up yourselves (first day, how often it repeats, how many days it lasts). Untick **Counts toward the daily streak** for habits that shouldn't break a streak.
 - Turn on alerts on each phone (the yellow **Alerts are off** card → **Turn on**).
 
 ---
@@ -163,7 +164,7 @@ Sit down together and open the https address on one phone. The setup takes about
 
 ### Windows
 
-Run `Our Dynamic Setup 1.0.0.exe`. If Windows says it protected your PC, click **More info → Run anyway**. The first time it opens, type your server address.
+Run `Our Dynamic Setup 1.1.0.exe`. If Windows says it protected your PC, click **More info → Run anyway**. The first time it opens, type your server address.
 
 ---
 
