@@ -115,6 +115,10 @@ const orit = new Map((oldS.rituals || []).map(r => [r.id, r]));
   (newS.ledger || []).filter(e => !ol.has(e.id) && e.kind === 'approve' && e.ref !== 'bonusPic' && !/: rated \d+\/\d+$/.test(e.reason || '') && !(e.reason || '').startsWith('Forgiven: ')).forEach(e => notify('sub', 'Approved ❤', `${e.reason} (+${e.delta})`));
   try { extrasNotify(oldS, newS, by, ol); } catch (e) { console.log('extras notify error', e.message); }
 try { v06Notify(oldS, newS, by, ol); } catch (e) { console.log('v06 notify error', e.message); }
+try { const ohm = new Map((oldS.habits || []).map(h => [h.id, h])), today = local().date;
+  (newS.habits || []).forEach(h => { if (h.mode !== 'assign') return; const o = ohm.get(h.id), oa = (o && o.assigned) || {};
+    Object.keys(h.assigned || {}).filter(k => !oa[k] && k >= today).forEach(k => notify('sub', `${h.emoji || '📌'} ${h.title}`, `${nameOf('dom')} assigned this for ${k === today ? 'today' : 'tomorrow'}`)); });
+} catch (e) { console.log('assign notify error', e.message); }
 }
 
 // ---------- v0.4 extras: who gets told what ----------
@@ -296,10 +300,19 @@ if (!DP.pts) (newS.picks || []).forEach(p => { const o = opk.get(p.id); if (o &&
 
 // ---------- streaks (same rules as the app) ----------
 const prevDay = k => { const d = new Date(k + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+// ---------- v1.1: when a habit is due (set days, only when assigned, or on a repeating schedule) ----------
+const dayNum = k => Math.round(new Date(k + 'T12:00:00Z').getTime() / 864e5);
+function cycPos(S, k) { const C = S.cycle || {}; if (!C.first) return null; const ev = C.every || 14; return (((dayNum(k) - dayNum(C.first)) % ev) + ev) % ev; }
+function inCycle(S, k) { const C = S.cycle || {}, m = cycPos(S, k); if (m == null) return false; const ev = C.every || 14, len = C.len || 1; return m < len + (C.after || 0) || m >= ev - (C.before || 0); }
+function isCycleDay(S, k) { const m = cycPos(S, k); return m != null && m < ((S.cycle || {}).len || 1); }
+function isDue(S, h, k) {
+  if (h.mode === 'assign') return !!(h.assigned && h.assigned[k]);
+  if (h.mode === 'cycle') return inCycle(S, k);
+  return (h.days || []).includes(new Date(k + 'T12:00:00Z').getUTCDay());
+}
 function dayDone(S, k) {
   if ((S.pausedDays || []).includes(k)) return null;
-  const dow = new Date(k + 'T12:00:00Z').getUTCDay();
-  const hs = (S.habits || []).filter(h => h.days.includes(dow) && (!h.created || k >= h.created) && !(h.skip && h.skip[k] === 'yes'));
+  const hs = (S.habits || []).filter(h => h.daily !== false && isDue(S, h, k) && (!h.created || k >= h.created) && !(h.skip && h.skip[k] === 'yes'));
   const rs = (S.rituals || []).filter(r => r.on !== false && (r.items || []).length && (!r.created || k >= r.created));
   if (!hs.length && !rs.length) return null;
   return hs.every(h => ((h.log || {})[k] || 0) >= h.target) && rs.every(r => { const l = (r.log || {})[k] || []; return r.items.every(i => l.includes(i.id)); });
@@ -381,9 +394,16 @@ function tick() {
   });
   // contract review day
   const ct = S.contract; if (ct && ct.text && ct.reviewOn === now.date && now.time === '09:00') { notify('sub', '📜 Contract review', 'Time to review your contract together'); notify('dom', '📜 Contract review', 'Time to review your contract together'); }
+  // repeating schedule: extra reminders until the target is reached, plus a morning heads-up on the schedule's own days
+  const CYC = S.cycle || {};
+  if (!paused && CYC.first) (S.habits || []).filter(h => h.mode === 'cycle' && inCycle(S, now.date) && (!h.created || h.created <= now.date)).forEach(h => {
+    const c = (h.log || {})[now.date] || 0, nm = CYC.name || 'Scheduled';
+    if (isCycleDay(S, now.date) && CYC.morning && CYC.morning === now.time) notify('sub', `🔁 ${nm} today`, `${h.emoji || ''} ${h.title} (${c}/${h.target})`.trim());
+    else if ((CYC.times || []).includes(now.time) && c < h.target) notify('sub', `🔔 ${h.title}`, `${nm}: ${c}/${h.target} so far`);
+  });
   // reminders
   (S.habits || []).forEach(h => {
-    if (!h.remind || !h.days.includes(now.dow) || (h.created && h.created > now.date)) return;
+    if (!h.remind || !isDue(S, h, now.date) || (h.created && h.created > now.date)) return;
     if (h.remind.split(',').map(s => s.trim()).includes(now.time) && ((h.log || {})[now.date] || 0) < h.target)
       notify('sub', 'Reminder', `${h.title} ${h.emoji || ''} (${(h.log || {})[now.date] || 0}/${h.target})`);
   });
@@ -436,7 +456,7 @@ function tick() {
     S.lastPenaltyRun = now.date;
     (S.habits || []).forEach(h => {
       if ((S.pausedDays || []).includes(y.date) || (h.skip && h.skip[y.date] === 'yes') || (h.forgiven && h.forgiven[y.date])) return;
-      if (!h.missPenalty || !h.days.includes(y.dow) || (h.created && h.created > y.date)) return;
+      if (!h.missPenalty || !isDue(S, h, y.date) || (h.created && h.created > y.date)) return;
       h.penalized = h.penalized || {};
       if (h.penalized[y.date] || ((h.log || {})[y.date] || 0) >= h.target) return;
       h.penalized[y.date] = true;
@@ -651,4 +671,4 @@ http.createServer((req, res) => {
   const f = STATIC[url];
   if (f && req.method === 'GET') return fs.readFile(path.join(APPDIR, f[0]), (e, b) => e ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, b, f[1]));
   send(res, 404, 'Not found', 'text/plain');
-}).listen(PORT, () => console.log('Our Dynamic v1.0.0 listening on ' + PORT + ' (' + TZ + ')'));
+}).listen(PORT, () => console.log('Our Dynamic v1.1.0 listening on ' + PORT + ' (' + TZ + ')'));

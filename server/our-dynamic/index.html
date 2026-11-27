@@ -342,11 +342,19 @@ function render(){
 }
 
 /* Habits */
-function dueOffset(h){const now=new Date();for(let i=0;i<7;i++)if(h.days.includes(addD(now,i).getDay()))return i;return -1}
+/* v1.1: when a habit is due: on set days, only when assigned, or on a repeating schedule */
+const dNum=k=>Math.round(new Date(k+'T12:00').getTime()/864e5);
+const cycName=()=>(S.cycle&&S.cycle.name)||'Repeating schedule';
+function cycPos(k){const C=S.cycle||{};if(!C.first)return null;const ev=C.every||14;return(((dNum(k)-dNum(C.first))%ev)+ev)%ev}
+function inCycle(k){const C=S.cycle||{},m=cycPos(k);if(m==null)return false;const ev=C.every||14,len=C.len||1;return m<len+(C.after||0)||m>=ev-(C.before||0)}
+function isCycleDay(k){const m=cycPos(k);return m!=null&&m<((S.cycle||{}).len||1)}
+function isDue(h,k){if(h.mode==='assign')return!!(h.assigned&&h.assigned[k]);if(h.mode==='cycle')return inCycle(k);return(h.days||[]).includes(new Date(k+'T12:00').getDay())}
+const dayLbl=o=>o===0?'Today':o===1?'Tomorrow':o<7?DAYN[addD(new Date(),o).getDay()]:addD(new Date(),o).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function dueOffset(h){const now=new Date();for(let i=0;i<21;i++)if(isDue(h,dk(addD(now,i))))return i;return -1}
 function histRow(h){
   const now=new Date(),t=dk(now);let s='';
   for(let i=20;i>=0;i--){const d=addD(now,-i),k=dk(d);
-    if(!h.days.includes(d.getDay())||k<h.created){s+='·';continue}
+    if(!isDue(h,k)||k<h.created){s+='·';continue}
     const c=h.log[k]||0,p=S.pending.some(x=>x.habitId===h.id&&x.date===k);
     s+= p?'◐':c>=h.target?'●':(k===t?'○':'✕');}
   return s;
@@ -355,6 +363,9 @@ const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'
 const t12=x=>{if(!x)return'';const[H,M]=x.split(':').map(Number);return `${(H%12)||12}:${String(M).padStart(2,'0')}${H<12?'am':'pm'}`};
 function chipsFor(h){
   const c=[];
+  if(h.mode==='assign')c.push(`📌 When ${esc(S.people.dom.name)} assigns it`);
+  if(h.mode==='cycle')c.push('🔁 '+esc(cycName())+(inCycle(tdy())?(isCycleDay(tdy())?' · today':' · this week'):' only'));
+  if(h.daily===false)c.push('Not in the daily streak');
   if(h.needsPhoto)c.push('📷 Photo');
   if(h.needsApproval||h.needsPhoto)c.push(esc(S.people.dom.name)+' OKs');
   if(h.bonusBy&&h.bonusPts)c.push(`+${h.bonusPts} by ${t12(h.bonusBy)}`);
@@ -385,6 +396,9 @@ function habitTap(id){
     if(last&&h.needsPhoto)acts.push({label:'📷 Take photo & send',fn:()=>{takePhoto(id);}});
     else acts.push({label:last&&(h.needsApproval)?'Done, send to '+S.people.dom.name:'+1',fn:()=>incHabit(id,1)});
   }
+  if(isDom()&&h.mode==='assign'){const tm=dk(addD(new Date(),1));h.assigned=h.assigned||{};
+    if(!h.assigned[t])acts.push({label:'📌 Assign for today',fn:()=>{h.assigned[t]=true}});else if(!(h.log[t]>0))acts.push({label:'Unassign today',cls:'ghost',fn:()=>{delete h.assigned[t]}});
+    if(!h.assigned[tm])acts.push({label:'📌 Assign for tomorrow',fn:()=>{h.assigned[tm]=true}});else acts.push({label:'Unassign tomorrow',cls:'ghost',fn:()=>{delete h.assigned[tm]}});}
   if(o===0&&c>0)acts.push({label:'Undo',cls:'ghost',fn:()=>incHabit(id,-1)});
   if(!isDom()&&on('extensions')&&o===0&&c<h.target&&!(h.skip&&h.skip[t]))acts.push({label:'Ask to skip today',cls:'ghost',fn:()=>skipAsk(id)});
   if(isDom()&&h.skip&&h.skip[t]==='asked')acts.push({label:'Skip request',cls:'ghost',fn:()=>{setTimeout(()=>skipTap(id,t),220)}});
@@ -663,7 +677,19 @@ function habitForm(h){
     <label class="f">Description</label><textarea id="f_d">${esc(e.desc)}</textarea>
     <div class="two"><div><label class="f">Times per day</label><input id="f_n" type="number" min="1" value="${e.target}"></div>
     <div><label class="f">Points when done</label><input id="f_p" type="number" value="${e.points}"></div></div>
-    <label class="f">Days</label><div class="days">${DAYN.map((d,i)=>`<label class="${e.days.includes(i)?'on':''}" onclick="this.classList.toggle('on')" data-d="${i}">${d[0]}${d[1]}</label>`).join('')}</div>
+    <label class="f">When is it due?</label><select id="f_md" onchange="document.querySelectorAll('.f_mdx').forEach(x=>x.style.display=x.dataset.m===this.value?'':'none')">
+      <option value="days" ${!e.mode||e.mode==='days'?'selected':''}>On set days</option><option value="assign" ${e.mode==='assign'?'selected':''}>Only when ${esc(S.people.dom.name)} assigns it</option><option value="cycle" ${e.mode==='cycle'?'selected':''}>On a repeating schedule</option></select>
+    <div class="f_mdx" data-m="days" style="${!e.mode||e.mode==='days'?'':'display:none'}"><label class="f">Days</label><div class="days">${DAYN.map((d,i)=>`<label class="${(e.days||[]).includes(i)?'on':''}" onclick="this.classList.toggle('on')" data-d="${i}">${d[0]}${d[1]}</label>`).join('')}</div></div>
+    <div class="f_mdx" data-m="assign" style="${e.mode==='assign'?'':'display:none'}"><p style="color:var(--mut);font-size:13px">It only shows up on days ${esc(S.people.dom.name)} assigns it from the habit card, and never counts as missed otherwise.</p></div>
+    ${(()=>{const C=S.cycle||{name:'',first:'',every:14,len:1,before:0,after:0,morning:'',times:[]};return `<div class="f_mdx" data-m="cycle" style="${e.mode==='cycle'?'':'display:none'}">
+      <p style="color:var(--mut);font-size:13px">For anything that comes around on a regular cycle: a shift block, a travel week, a monthly routine. Every habit set to this follows the same schedule.</p>
+      <label class="f">What do you call it?</label><input id="i_n" maxlength="30" placeholder="Busy week" value="${esc(C.name||'')}">
+      <div class="two"><div><label class="f">First day</label><input id="i_f" type="date" value="${esc(C.first||'')}"></div><div><label class="f">Repeats every (days)</label><input id="i_e" type="number" min="1" value="${C.every||14}"></div></div>
+      <div class="two"><div><label class="f">Days in a row</label><input id="i_l" type="number" min="1" value="${C.len||1}"></div><div><label class="f">Morning heads-up on those days</label><input id="i_m" type="time" value="${esc(C.morning||'')}"></div></div>
+      <div class="two"><div><label class="f">Start days before</label><input id="i_b" type="number" min="0" value="${C.before??0}"></div><div><label class="f">Keep going days after</label><input id="i_a" type="number" min="0" value="${C.after??0}"></div></div>
+      <label class="f">Extra reminder times (comma separated, like 09:00, 13:00)</label><input id="i_t" value="${esc((C.times||[]).join(', '))}">
+      <p style="color:var(--mut);font-size:13px">Reminders stop for the day once the habit's target is reached.</p></div>`})()}
+    <label class="ck"><input type="checkbox" id="f_dl" ${e.daily!==false?'checked':''}> Counts toward the daily streak</label>
     <label class="ck"><input type="checkbox" id="f_ph" ${e.needsPhoto?'checked':''}> Needs a photo to get points</label>
     <label class="ck"><input type="checkbox" id="f_ap" ${e.needsApproval?'checked':''}> ${esc(S.people.dom.name)} has to OK it first</label>
     <div class="two"><div><label class="f">Early bonus if done by</label><input id="f_bb" type="time" value="${esc(e.bonusBy)}"></div><div><label class="f">Bonus points</label><input id="f_bp" type="number" min="0" value="${e.bonusPts}"></div></div>
@@ -672,7 +698,11 @@ function habitForm(h){
   [{label:'Save',fn:()=>{
     const title=$('#f_t').value.trim();if(!title){toast('Title needed');return false}
     const days=[...document.querySelectorAll('.days label.on')].map(l=>+l.dataset.d);
-    const v={title,emoji:$('#f_e').value.trim(),desc:$('#f_d').value.trim(),target:Math.max(1,+$('#f_n').value||1),points:+$('#f_p').value||0,days,
+    const mode=$('#f_md').value;
+    if(mode==='cycle'){const f=$('#i_f').value;if(!f){toast('Pick the first day of the schedule');return false}
+      S.cycle={name:$('#i_n').value.trim(),first:f,every:Math.max(1,+$('#i_e').value||14),len:Math.max(1,+$('#i_l').value||1),before:Math.max(0,+$('#i_b').value||0),after:Math.max(0,+$('#i_a').value||0),morning:$('#i_m').value,
+        times:$('#i_t').value.split(',').map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>x.padStart(5,'0'))}}
+    const v={mode,daily:$('#f_dl').checked,assigned:(h&&h.assigned)||{},title,emoji:$('#f_e').value.trim(),desc:$('#f_d').value.trim(),target:Math.max(1,+$('#f_n').value||1),points:+$('#f_p').value||0,days,
       needsPhoto:$('#f_ph').checked,needsApproval:$('#f_ap').checked,bonusBy:$('#f_bb').value,bonusPts:Math.max(0,+$('#f_bp').value||0),missPenalty:Math.max(0,+$('#f_mp').value||0),remind:$('#f_rm').value};
     if(h)Object.assign(h,v);else S.habits.push({id:uid(),created:dk(new Date()),log:{},awarded:{},...v});
   }},{label:'Cancel',cls:'ghost'}]);
@@ -811,7 +841,7 @@ function showHistory(){
 function showWeekly(){
   closeDrawer();
   const now=new Date(),since=addD(now,-6);since.setHours(0,0,0,0);
-  const rows=S.habits.map(h=>{let due=0,ok=0;for(let i=0;i<7;i++){const d=addD(now,-i),k=dk(d);if(!h.days.includes(d.getDay())||k<h.created)continue;due++;if((h.log[k]||0)>=h.target)ok++}
+  const rows=S.habits.map(h=>{let due=0,ok=0;for(let i=0;i<7;i++){const d=addD(now,-i),k=dk(d);if(!isDue(h,k)||k<h.created)continue;due++;if((h.log[k]||0)>=h.target)ok++}
     return `<div class="stat"><span>${esc(h.emoji)} ${esc(h.title)}</span><b>${ok}/${due}</b></div>`}).join('');
   const wk=S.ledger.filter(e=>e.ts>=since.getTime());
   const earned=wk.filter(e=>e.delta>0).reduce((a,e)=>a+e.delta,0),spent=wk.filter(e=>e.delta<0).reduce((a,e)=>a-e.delta,0);
@@ -834,7 +864,7 @@ function showCalendar(){
   const y=base.getFullYear(),m=base.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=dk(new Date());
   let cells=DAYN.map(d=>`<b>${d[0]}</b>`).join('')+'<span style="background:none"></span>'.repeat(first);
   for(let d=1;d<=days;d++){const k=dk(new Date(y,m,d)),dow=new Date(y,m,d).getDay();
-    const due=S.habits.filter(h=>h.days.includes(dow)&&k>=h.created&&k<=today),ok=due.filter(h=>(h.log[k]||0)>=h.target).length;
+    const due=S.habits.filter(h=>isDue(h,k)&&k>=h.created&&k<=today),ok=due.filter(h=>(h.log[k]||0)>=h.target).length;
     const lv=!due.length?0:ok===due.length?4:ok/due.length>=.5?3:ok>0?2:1;
     cells+=`<span class="${lv?'l'+lv:''} ${k===today?'today':''}" onclick="showDay('${k}')">${d}</span>`}
   sheet(base.toLocaleString([], {month:'long',year:'numeric'}),`<div class="cal">${cells}</div><p style="color:var(--mut);font-size:13px">Darker green means more habits done that day. Tap a day for details.</p>`,
@@ -842,7 +872,7 @@ function showCalendar(){
 }
 function showDay(k){
   const d=new Date(k+'T12:00'),dow=d.getDay();
-  const rows=S.habits.filter(h=>h.days.includes(dow)&&k>=h.created).map(h=>`<div class="stat"><span>${esc(h.emoji)} ${esc(h.title)}</span><b>${(h.log[k]||0)}/${h.target}</b></div>`).join('')||'<p style="color:var(--mut)">Nothing was due.</p>';
+  const rows=S.habits.filter(h=>isDue(h,k)&&k>=h.created).map(h=>`<div class="stat"><span>${esc(h.emoji)} ${esc(h.title)}</span><b>${(h.log[k]||0)}/${h.target}</b></div>`).join('')||'<p style="color:var(--mut)">Nothing was due.</p>';
   const pts=S.ledger.filter(e=>dk(new Date(e.ts))===k).map(e=>`<div class="stat"><span>${esc(e.reason)}</span><b style="color:${e.delta>=0?'var(--mint)':'var(--red)'}">${e.delta>=0?'+':''}${e.delta}</b></div>`).join('');
   const ph=S.photoLog.filter(p=>p.date===k).map(p=>`<img src="photos/${esc(p.photo)}" alt="" onclick="openPhoto('${p.id}')">`).join('');
   sheet(d.toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'}),rows+(pts?`<h2 class="sec" style="font-size:16px">Points</h2>${pts}`:'')+(ph?`<h2 class="sec" style="font-size:16px">Photos</h2><div class="thumbs">${ph}</div>`:''),[{label:'Back to calendar',cls:'ghost',fn:()=>{setTimeout(showCalendar,220)}}]);
@@ -981,7 +1011,7 @@ function ritualForm(r){
 function dayDone(k){
   if(S.pausedDays.includes(k))return null;
   const dow=new Date(k+'T12:00').getDay();
-  const hs=S.habits.filter(h=>h.days.includes(dow)&&(!h.created||k>=h.created)&&!skipped(h,k));
+  const hs=S.habits.filter(h=>h.daily!==false&&isDue(h,k)&&(!h.created||k>=h.created)&&!skipped(h,k));
   const rs=ritualsOn().filter(r=>!r.created||k>=r.created);
   if(!hs.length&&!rs.length)return null;
   return hs.every(h=>(h.log[k]||0)>=h.target)&&rs.every(r=>ritualDone(r,k));
@@ -1138,7 +1168,7 @@ function weekData(off){
   let due=0,ok=0;const missed=[],rows={};
   days.forEach(d=>{const k=dk(d);if(k>t)return;const paused=S.pausedDays.includes(k);
     const tally=(key,label,done)=>{rows[key]=rows[key]||{label,due:0,ok:0};rows[key].due++;due++;if(done){rows[key].ok++;ok++}else if(k<t&&!paused)missed.push(`${DAYN[d.getDay()]}: ${label}`)};
-    S.habits.forEach(h=>{if(h.days.includes(d.getDay())&&(!h.created||k>=h.created)&&!skipped(h,k))tally(h.id,`${h.emoji} ${h.title}`,(h.log[k]||0)>=h.target)});
+    S.habits.forEach(h=>{if(isDue(h,k)&&(!h.created||k>=h.created)&&!skipped(h,k))tally(h.id,`${h.emoji} ${h.title}`,(h.log[k]||0)>=h.target)});
     ritualsOn().forEach(r=>{if(!r.created||k>=r.created)tally(r.id,`${r.emoji} ${r.name} ritual`,ritualDone(r,k))});
   });
   S.quick.filter(q=>inWk(q.ts)&&(q.expired||q.late)).forEach(q=>missed.push(`Timed challenge ${q.expired?'missed':'late'}: ${q.title}`));
@@ -1379,7 +1409,7 @@ const skipped=(h,k)=>!!(h.skip&&h.skip[k]==='yes');
 
 /* ---------- Forgive a miss ---------- */
 function forgiveOpen(hid){const h=S.habits.find(x=>x.id===hid),t=tdy(),days=[];
-  for(let i=1;i<=14;i++){const d=addD(new Date(),-i),k=dk(d);if(!h.days.includes(d.getDay())||(h.created&&k<h.created)||skipped(h,k))continue;if((h.log[k]||0)<h.target)days.push(k)}
+  for(let i=1;i<=14;i++){const d=addD(new Date(),-i),k=dk(d);if(!isDue(h,k)||(h.created&&k<h.created)||skipped(h,k))continue;if((h.log[k]||0)<h.target)days.push(k)}
   sheet('Forgive a miss',days.length?`<p>Pick a missed day of “${esc(h.title)}”. It gets marked done, they get the points${h.missPenalty?' and the penalty back':''}, and the streak is fixed.</p>`+days.map(k=>`<button class="pill ghost" style="margin:4px" onclick="forgive('${hid}','${k}')">${new Date(k+'T12:00').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})}</button>`).join(''):'<p>No missed days in the last 2 weeks.</p>',[CLOSE]);
 }
 function forgive(hid,k){const h=S.habits.find(x=>x.id===hid);h.log[k]=h.target;h.forgiven=h.forgiven||{};h.forgiven[k]=true;
@@ -1525,8 +1555,8 @@ function habitCard(h,o){const t=dk(new Date()),c=o===0?(h.log[t]||0):0,pend=o===
   return `<div class="card ${(c>=h.target&&!pend)||sk==='yes'?'done':''}" onclick="habitTap('${h.id}')"><div class="grow"><h3>${esc(h.title)} ${esc(h.emoji)}</h3><p>${esc(h.desc)}</p>${chipsFor(h)}${pend?`<div class="chips"><span class="chip wait">⏳ Waiting for ${esc(DOM())}</span></div>`:''}${sk==='yes'?`<div class="chips"><span class="chip ok">Skipped today</span></div>`:sk==='asked'?`<div class="chips"><span class="chip wait">Skip asked</span></div>`:''}<div class="hist">${histRow(h)}</div></div><div class="ct">${sk==='yes'?'–':c+'/'+h.target}</div></div>`}
 function vHabitsAll(){
   if(!S.habits.length)return sec('Habits')+`<div class="empty">No habits yet. Tap + to add one.</div>`;
-  const groups={};S.habits.forEach(h=>{const o=dueOffset(h);(groups[o]=groups[o]||[]).push(h)});
-  return Object.keys(groups).map(Number).sort((a,b)=>(a<0?99:a)-(b<0?99:b)).map(o=>sec(o===0?'Today':o===1?'Tomorrow':o<0?'Not scheduled':DAYN[addD(new Date(),o).getDay()])+groups[o].map(h=>habitCard(h,o)).join('')).join('');
+  const groups={};S.habits.forEach(h=>{const o=dueOffset(h);if(o<0&&h.mode==='assign'&&!isDom())return;(groups[o]=groups[o]||[]).push(h)});
+  return Object.keys(groups).map(Number).sort((a,b)=>(a<0?99:a)-(b<0?99:b)).map(o=>sec(o<0?(isDom()&&groups[o].every(h=>h.mode==='assign')?'Assign when needed':'Not scheduled'):dayLbl(o))+groups[o].map(h=>habitCard(h,o)).join('')).join('');
 }
 function vBonusAll(){return (on('dailyPick')?vPick():'')+(on('plug')?vPlug():'')+(on('bonusPics')?vBonus():'')}
 function vShowMeCards(forNeeds){const L=S.showme.filter(s=>isDom()?(forNeeds?s.status==='sent':['scheduled','open'].includes(s.status)):(forNeeds?s.status==='open':s.status==='sent'));
