@@ -215,9 +215,21 @@ function v05Notify(oldS, newS, by, D, U) {
     if (o && o.status === 'sent' && x.status === 'approved' && !x.pts) notify('sub', '📸 Approved ❤', x.text);
     if (o && o.status === 'sent' && x.status === 'open') notify('sub', '📸 Try again', x.text); });
   // restrictions
-  const orr = byId(oldS.restrictions); (newS.restrictions || []).forEach(r => { const o = orr.get(r.id);
-    if (!o) notify('sub', '🚫 New restriction', `${r.text}${r.until ? ' · until ' + whenFmt(r.until) : ''}`);
-    if (o && !o.ended && r.ended) notify('sub', '🚫 Restriction lifted', r.text); });
+  const orr = byId(oldS.restrictions); (newS.restrictions || []).forEach(r => { const o = orr.get(r.id), C = r.conds || [];
+    if (!o) { const bits = [];
+      if (r.until) bits.push('until ' + whenFmt(r.until));
+      if (C.length) bits.push(C.length + (C.length === 1 ? ' condition' : ' conditions'));
+      if (r.needOk) bits.push('needs ' + D + "'s OK");
+      if (r.deadline && r.backup) bits.push('done by ' + whenFmt(r.deadline) + ' or: ' + r.backup.title);
+      notify('sub', '🚫 New restriction', r.text + (bits.length ? ' · ' + bits.join(' · ') : '')); return; }
+    const oc = byId(o.conds);
+    C.forEach(c => { const p = oc.get(c.id) || {};
+      if (c.done && !p.done && by !== 'dom') notify('dom', '✅ Condition done', U + ': ' + c.text + (c.photo ? ' (photo sent)' : '') + ' · ' + r.text);
+      if (!c.done && p.done && by === 'dom') notify('sub', '↩ Sent back', c.text + ' · ' + r.text); });
+    const ob = o.backup || {}, nb = r.backup || {};
+    if (nb.applied && !ob.applied && by === 'dom') notify('sub', '⚠ Backup punishment', nb.title + ' · late on: ' + r.text);
+    if (nb.skipped && !ob.skipped) notify('sub', '🚫 Late, but let go', D + ' let it go this time: ' + r.text);
+    if (!o.ended && r.ended) { notify('sub', by === 'dom' ? '🚫 Restriction lifted' : '🚫 Restriction over', r.text); if (by !== 'dom') notify('dom', '🚫 Restriction over', U + ' met every condition: ' + r.text); } });
   // letters
   const ol2 = byId(oldS.letters); (newS.letters || []).filter(l => !ol2.has(l.id)).forEach(l => notify(other(l.by), '💌 A letter from ' + nameOf(l.by), 'Tap to read it'));
   // journal
@@ -351,6 +363,11 @@ function approve(S, p, by) {
   S.photoLog = S.photoLog || [];
   if (p.photo) S.photoLog.push({ id: uid(), photo: p.photo, title: p.title, date: p.date, ts: p.ts, status: 'approved' });
 }
+// A restriction's backup punishment joins the assigned punishments.
+function resBackupStart(S, r) { const b = r.backup;
+  S.punishActive = S.punishActive || [];
+  S.punishActive.push({ id: uid(), libId: b.libId || null, title: b.title, emoji: b.emoji || '', note: 'Late on: ' + r.text, assigned: Date.now(), done: false });
+  b.applied = true; b.appliedAt = Date.now(); b.asked = false; }
 function serverChange(fn) {
   if (!store.state) return;
   const before = JSON.stringify(store.state);
@@ -389,8 +406,18 @@ function tick() {
       if (x.status === 'scheduled' && Date.now() >= x.revealAt) { x.status = 'open'; x.ts = Date.now(); x.deadline = Date.now() + x.mins * 60e3; notify('sub', '📸 Show me', `${x.text} · ${x.mins} min`); }
       else if (x.status === 'open' && Date.now() > x.deadline) { x.status = 'missed'; if (x.penalty) S.ledger.push({ id: uid(), ts: Date.now(), delta: -x.penalty, reason: 'Show me missed: ' + x.text, by: 'system' }); notify('sub', '📸 Time ran out', x.text); notify('dom', '📸 Missed', `${nameOf('sub')} didn't send: ${x.text}`); }
     });
-    // restrictions that ran out
-    (S.restrictions || []).forEach(r => { if (!r.ended && r.until && Date.now() >= r.until) { r.ended = true; r.endedAt = Date.now(); notify('sub', '🚫 Restriction over', r.text); notify('dom', '🚫 Restriction over', r.text); } });
+    // restrictions: late conditions start the backup punishment (or ask), finished ones end
+    (S.restrictions || []).forEach(r => { if (r.ended) return;
+      const C = r.conds || [], allDone = C.every(c => c.done), timeUp = !r.until || Date.now() >= r.until, b = r.backup;
+      if (r.deadline && b && !b.applied && !b.asked && !b.skipped && !allDone && Date.now() >= r.deadline) {
+        if (b.auto) { resBackupStart(S, r); notify('sub', '⚠ Backup punishment', b.title + ' · late on: ' + r.text); notify('dom', '⚠ Backup punishment started', nameOf('sub') + ' was late on: ' + r.text + ' · ' + b.title); }
+        else { b.asked = true; b.askedAt = Date.now(); notify('dom', '⚠ Late: your call', nameOf('sub') + ' was late on: ' + r.text + '. Open it to start "' + b.title + '" or let it go.'); notify('sub', '⚠ Late', r.text + ' · ' + nameOf('dom') + ' is deciding'); } }
+      if (!(r.until || C.length)) return; // no time limit and no conditions: stays until lifted
+      if (timeUp && allDone) {
+        if (!r.needOk) { r.ended = true; r.endedAt = Date.now(); notify('sub', '🚫 Restriction over', r.text); notify('dom', '🚫 Restriction over', r.text); }
+        else if (!r.okAsked) { r.okAsked = true; notify('dom', '🚫 Ready for your OK', r.text + ' · everything is done'); }
+      } else { if (r.okAsked) r.okAsked = false;
+        if (r.until && timeUp && !r.timeNoted) { r.timeNoted = true; const left = C.filter(c => !c.done).length; notify('sub', '🚫 Time limit is up', r.text + ' · still on: ' + left + (left === 1 ? ' condition' : ' conditions') + ' left'); } } });
   });
   // contract review day
   const ct = S.contract; if (ct && ct.text && ct.reviewOn === now.date && now.time === '09:00') { notify('sub', '📜 Contract review', 'Time to review your contract together'); notify('dom', '📜 Contract review', 'Time to review your contract together'); }
@@ -671,4 +698,4 @@ http.createServer((req, res) => {
   const f = STATIC[url];
   if (f && req.method === 'GET') return fs.readFile(path.join(APPDIR, f[0]), (e, b) => e ? send(res, 404, 'Not found', 'text/plain') : send(res, 200, b, f[1]));
   send(res, 404, 'Not found', 'text/plain');
-}).listen(PORT, () => console.log('Our Dynamic v1.1.0 listening on ' + PORT + ' (' + TZ + ')'));
+}).listen(PORT, () => console.log('Our Dynamic v1.2.0 listening on ' + PORT + ' (' + TZ + ')'));

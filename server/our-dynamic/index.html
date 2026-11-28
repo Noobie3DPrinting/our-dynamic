@@ -1063,6 +1063,7 @@ function resume(){
   S.picks.forEach(p=>{if(p.status==='picked'&&p.deadline)p.deadline+=dur});
   S.plugs.forEach(p=>{if(p.status==='wearing'&&p.startAt)p.startAt+=dur});
   S.showme.forEach(x=>{if(x.status==='open'&&x.deadline)x.deadline+=dur});
+  S.restrictions.forEach(r=>{if(!r.ended&&r.deadline&&r.backup&&!r.backup.applied&&!r.backup.asked&&!r.backup.skipped)r.deadline+=dur});
   S.pauseLog.push({id:uid(),start:S.pause.start,end:Date.now(),by:S.pause.by,note:S.pause.note||''});
   S.pause=null;toast('Resumed, timers given back');
 }
@@ -1324,7 +1325,7 @@ const CAT=[
  ['Rewards','rewardJar','Reward jar','{D} draws a random reward to gift {U} for free',0],
  ['Discipline','punishments','Punishments','Library of punishments {D} assigns',1],
  ['Discipline','earnback','Earn it back','Lost points can be earned back with a task',1],
- ['Discipline','restrictions','Restrictions','Timed rules with a countdown, like "no sweets until Friday"',0],
+ ['Discipline','restrictions','Restrictions','Rules with a time limit or conditions, like "no sweets until Friday" or "no TV until the kitchen is clean"',0],
  ['Discipline','punishJar','Punishment jar','Draw a random punishment from the library',0],
  ['Discipline','forgive','Forgive a miss','{D} marks a missed habit done, giving back points and the streak',0],
  ['Asking','permissions','Permission requests','{U} asks, {D} says yes or no, kept in a log',0],
@@ -1433,11 +1434,77 @@ async function showSend(id){const s=S.showme.find(x=>x.id===id),f=$('#sm_f').fil
   toast('Sending…');try{s.photo=await uploadPhoto(f);s.sentAt=Date.now();s.status='sent';render();toast('Sent to '+DOM())}catch(e){toast('Pic did not send, try again')}}
 
 /* ---------- Restrictions ---------- */
-const activeRes=()=>S.restrictions.filter(r=>!r.ended&&(!r.until||r.until>Date.now()));
+// A restriction can end by a time limit, by conditions (tasks) getting done, by the leading partner's OK, or any mix.
+// Optional: a "done by" deadline with a backup punishment that starts if the conditions are not done in time.
+const resConds=r=>r.conds||[];
+const resAllDone=r=>resConds(r).every(c=>c.done);
+const resTimeUp=r=>!r.until||r.until<=Date.now();
+const resAuto=r=>!r.needOk&&!!(r.until||resConds(r).length);
+const resMet=r=>resTimeUp(r)&&resAllDone(r);
+const resSettle=r=>{if(!r.ended&&resAuto(r)&&resMet(r)){r.ended=true;r.endedAt=Date.now()}};
+const activeRes=()=>S.restrictions.filter(r=>!r.ended&&!(resAuto(r)&&resMet(r)));
+function resEndsTxt(r){const C=resConds(r),left=C.filter(c=>!c.done).length,p=[];
+  if(r.until&&!resTimeUp(r))p.push('Until '+whenTxt(r.until));
+  if(left)p.push(left+(left===1?' condition':' conditions')+' left');
+  if(r.needOk||(!r.until&&!C.length))p.push(resMet(r)&&(r.until||C.length)?'Waiting for '+esc(DOM())+"'s OK":'Until '+esc(DOM())+' lifts it');
+  return p.join(' · ')}
+function resLateTxt(r){const b=r.backup;if(!b||!r.deadline)return '';
+  if(b.applied)return '⚠ Late · backup punishment started';
+  if(b.skipped)return '';
+  if(b.asked)return isDom()?'⚠ Late · tap to decide':'⚠ Late · '+esc(DOM())+' is deciding';
+  if(resAllDone(r))return '';
+  return 'Done by '+whenTxt(r.deadline)+' ('+leftTxt(r.deadline-tnow())+')'}
 function vRestrictions(){const R=activeRes();if(!R.length)return '';
-  return sec('Restrictions')+R.map(r=>card('res',`resTap('${r.id}')`,'🚫 '+esc(r.text),r.until?`Until ${whenTxt(r.until)}`:`Until ${esc(DOM())} lifts it`,r.until?cdTxt(r.until-Date.now()):'∞')).join('')}
-function resForm(){sheet('New restriction',`<label class="f">Restriction</label><input id="rs_t" placeholder="No sweets"><label class="f">Until (leave empty for "until I lift it")</label><input id="rs_u" type="datetime-local" value="${dtLocal(Date.now()+3*864e5)}">`,[{label:'Set it',fn:()=>{const t=$('#rs_t').value.trim();if(!t){toast('Type the restriction');return false}const u=$('#rs_u').value?new Date($('#rs_u').value).getTime():null;S.restrictions.push({id:uid(),text:t,ts:Date.now(),until:u,ended:false})}},CANCEL])}
-function resTap(id){const r=S.restrictions.find(x=>x.id===id);sheet('🚫 '+r.text,`<p>${r.until?`Ends ${whenTxt(r.until)} (${cdTxt(r.until-Date.now())})`:`Until ${esc(DOM())} lifts it`}</p><p style="color:var(--mut)">Set ${fmt(r.ts)}</p>`,[...(isDom()?[{label:'Lift it now',fn:()=>{r.ended=true;r.endedAt=Date.now()}}]:[]),CLOSE])}
+  return sec('Restrictions')+R.map(r=>{const C=resConds(r),lt=resLateTxt(r),b=r.backup;
+    const ct=b&&b.asked&&!b.applied&&!b.skipped?'⚠':r.until&&!resTimeUp(r)?cdTxt(r.until-Date.now()):C.length?C.filter(c=>c.done).length+'/'+C.length:'∞';
+    return card('res',`resTap('${r.id}')`,'🚫 '+esc(r.text),resEndsTxt(r)+(lt?'<br>'+lt:''),ct)}).join('')}
+function resForm(){
+  const lib=S.punishLib.map(p=>`<option value="${p.id}">${esc(p.title)} ${esc(p.emoji||'')}</option>`).join('');
+  sheet('New restriction',`<label class="f">Restriction</label><input id="rs_t" placeholder="No sweets">
+    <label class="ck"><input type="checkbox" id="rs_tl" checked onchange="$('#rs_u').style.display=this.checked?'':'none'"> Time limit</label>
+    <input id="rs_u" type="datetime-local" value="${dtLocal(Date.now()+3*864e5)}">
+    <label class="f">Conditions to lift it (optional, one per line; all must be done)</label><textarea id="rs_c" rows="3" placeholder="Clean the kitchen&#10;Fold the laundry"></textarea>
+    <label class="ck"><input type="checkbox" id="rs_p" checked> Each condition needs a photo as proof</label>
+    <label class="ck"><input type="checkbox" id="rs_ok"> I have to OK it before it lifts</label>
+    <h3 style="margin:18px 0 0">If the conditions are late (optional)</h3>
+    <label class="f">Conditions must be done by</label><input id="rs_d" type="datetime-local">
+    <label class="f">Backup punishment if not done by then</label>${lib?`<select id="rs_bl" onchange="$('#rs_bt').style.display=this.value?'none':''"><option value="">Type my own</option>${lib}</select>`:''}<input id="rs_bt" placeholder="e.g. Early bedtime for a week" style="margin-top:6px">
+    <label class="ck"><input type="checkbox" id="rs_ba" checked> Start it automatically when the time passes</label>`+mut('With that box off, you get an alert when it is late and decide then. Either way the restriction itself stays on until its conditions are met.'),
+  [{label:'Set it',fn:()=>{const t=$('#rs_t').value.trim();if(!t){toast('Type the restriction');return false}
+    const u=$('#rs_tl').checked&&$('#rs_u').value?new Date($('#rs_u').value).getTime():null;
+    const conds=$('#rs_c').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>({id:uid(),text:x,done:false}));
+    const d=$('#rs_d').value?new Date($('#rs_d').value).getTime():null;
+    const bl=$('#rs_bl')?S.punishLib.find(p=>p.id===$('#rs_bl').value):null,bt=bl?bl.title:$('#rs_bt').value.trim();
+    if(d&&!conds.length){toast('Add a condition for the deadline');return false}
+    if(d&&d<=Date.now()){toast('The deadline is in the past');return false}
+    if(d&&!bt){toast('Type the backup punishment');return false}
+    if(bt&&!d){toast('Set the done-by time');return false}
+    const r={id:uid(),text:t,ts:Date.now(),until:u,ended:false};
+    if(conds.length){r.conds=conds;r.proof=$('#rs_p').checked}
+    if($('#rs_ok').checked)r.needOk=true;
+    if(d){r.deadline=d;r.backup={title:bt,emoji:bl?bl.emoji||'':'',libId:bl?bl.id:null,auto:$('#rs_ba').checked}}
+    S.restrictions.push(r)}},CANCEL])}
+function resBackupStart(r){const b=r.backup;if(!b||b.applied)return;
+  S.punishActive.push({id:uid(),libId:b.libId||null,title:b.title,emoji:b.emoji||'',note:'Late on: '+r.text,assigned:Date.now(),done:false});
+  b.applied=true;b.appliedAt=Date.now();b.asked=false}
+function resTap(id){const r=S.restrictions.find(x=>x.id===id);if(!r)return;const C=resConds(r),D=isDom(),b=r.backup;
+  let h=`<p>${resEndsTxt(r)}</p>`;
+  if(r.until)h+=mut(resTimeUp(r)?'Time limit is up':`Time limit ends ${whenTxt(r.until)} (${cdTxt(r.until-Date.now())})`);
+  if(C.length)h+=`<h3 style="margin:14px 0 6px">Conditions</h3>`+C.map(c=>`<div class="li"><div class="grow">${c.done?'✅':'⬜'} ${esc(c.text)}${c.done?`<br><small>Done ${fmt(c.doneAt)}</small>`:r.proof?'<br><small>Needs a photo</small>':''}${c.photo?`<img class="proof" src="photos/${esc(c.photo)}" alt="">`:''}</div>${!r.ended&&(D||!c.done)?`<button class="pill ${c.done?'ghost':''}" style="padding:8px 14px;font-size:14px;flex:none" onclick="${c.done?'resCondBack':'resCondGo'}('${r.id}','${c.id}')">${c.done?'Send back':'Done'}</button>`:''}</div>`).join('');
+  if(b&&r.deadline)h+=`<h3 style="margin:14px 0 6px">If late</h3><p>${b.applied?`Backup punishment started ${fmt(b.appliedAt)}: <b>${esc(b.title)}</b>`:b.skipped?`Late, but ${esc(DOM())} let it go`:`Done by ${whenTxt(r.deadline)}${resAllDone(r)?'':' ('+leftTxt(r.deadline-tnow())+')'}, or: <b>${esc(b.title)}</b>${b.asked?'':b.auto?' (starts by itself)':` (${esc(DOM())} decides)`}`}</p>`;
+  h+=`<p style="color:var(--mut)">Set ${fmt(r.ts)}</p>`;
+  const acts=[];
+  if(D&&b&&b.asked&&!b.applied&&!b.skipped)acts.push({label:'Start backup punishment',cls:'danger',fn:()=>{resBackupStart(r);toast('Backup punishment started')}},{label:'Let it go',cls:'ghost',fn:()=>{b.skipped=true;b.asked=false}});
+  if(D)acts.push({label:resMet(r)&&(r.until||C.length)?'OK, lift it':'Lift it now',fn:()=>{r.ended=true;r.endedAt=Date.now()}});
+  acts.push(CLOSE);sheet('🚫 '+r.text,h,acts)}
+function resCondGo(rid,cid){const r=S.restrictions.find(x=>x.id===rid),c=r&&resConds(r).find(x=>x.id===cid);if(!c||c.done)return;
+  if(r.proof&&!isDom()){sheet('📷 '+c.text,`<p>Send ${esc(DOM())} a photo as proof.</p><input id="rs_f" type="file" accept="image/*" capture="environment">`,[{label:'Send pic',fn:()=>{resCondSend(rid,cid)}},{label:'Back',cls:'ghost',fn:()=>{setTimeout(()=>resTap(rid),220)}}]);return}
+  c.done=true;c.doneAt=Date.now();c.by=S.role;resSettle(r);closeSheet();render();toast('Marked done');if(!r.ended)setTimeout(()=>resTap(rid),220)}
+async function resCondSend(rid,cid){const r=S.restrictions.find(x=>x.id===rid),c=r&&resConds(r).find(x=>x.id===cid),f=$('#rs_f').files[0];if(!c)return;
+  if(!f){toast('Take a pic first');setTimeout(()=>resCondGo(rid,cid),300);return}
+  toast('Sending…');try{c.photo=await uploadPhoto(f);c.done=true;c.doneAt=Date.now();c.by=S.role;resSettle(r);render();toast('Sent to '+DOM())}catch(e){toast('Pic did not send, try again')}}
+function resCondBack(rid,cid){const r=S.restrictions.find(x=>x.id===rid),c=r&&resConds(r).find(x=>x.id===cid);if(!c||!isDom())return;
+  c.done=false;c.doneAt=null;c.photo=null;c.sentBack=Date.now();closeSheet();render();toast('Sent back');setTimeout(()=>resTap(rid),220)}
 
 /* ---------- Jars ---------- */
 function jarSpin(title,items,done){if(!items.length){toast('Nothing in the jar yet');return}
@@ -1623,7 +1690,7 @@ function vTasks(){const D=isDom();let h='';
 }
 function vDiscipline(){let h='';
   if(on('earnback'))h+=vEarn();
-  if(on('restrictions')){h+=vRestrictions();if(isDom()&&!activeRes().length)h+=card('ghostcard','resForm()','🚫 Add a restriction','A timed rule with a countdown','+')}
+  if(on('restrictions')){h+=vRestrictions();if(isDom()&&!activeRes().length)h+=card('ghostcard','resForm()','🚫 Add a restriction','A time limit, conditions, or both','+')}
   if(isDom()&&on('punishJar'))h+=card('jar','punishJar()','🫙 Punishment jar','Draw a random punishment from the library','Draw');
   if(on('punishments'))h+=vPunish().replace(/<div class="intro">.*?<\/div>/s,'').replace(/<h2 class="sec">Library<\/h2>/,'')+'';
   if(on('earnback'))h+=vDeducts();

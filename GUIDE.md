@@ -141,6 +141,7 @@ Sit down together and open the https address on one phone. The setup takes about
 - Fill in the **Limits** list (☰ → Notes lists) before anything else.
 - Edit or delete the example habits and rewards, and add your own (or use **Task ideas**).
 - Each habit has a **When is it due?** choice: on set days, only when the leading partner assigns it (from the habit's card, for today or tomorrow), or on a repeating schedule you set up yourselves (first day, how often it repeats, how many days it lasts). Untick **Counts toward the daily streak** for habits that shouldn't break a streak.
+- A **restriction** can end by a time limit, by conditions that all have to be done (with a photo as proof if you like), by the leading partner's OK, or any mix. You can also set a **done by** time with a backup punishment that starts if the conditions are late, either by itself or after the leading partner decides. The restriction stays on until its conditions are met.
 - Turn on alerts on each phone (the yellow **Alerts are off** card → **Turn on**).
 
 ---
